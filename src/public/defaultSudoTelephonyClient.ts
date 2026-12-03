@@ -14,8 +14,15 @@ import {
 } from '@sudoplatform/sudo-common'
 import { SudoUserClient } from '@sudoplatform/sudo-user'
 import { WebSudoCryptoProvider } from '@sudoplatform/sudo-web-crypto-provider'
+import { DefaultBlockedPhoneNumberSealer } from '../private/data/blocked-phone-number/defaultBlockedPhoneNumberSealer'
+import { DefaultBlockedPhoneNumberService } from '../private/data/blocked-phone-number/defaultBlockedPhoneNumberService'
+import { BlockedPhoneNumberTransformer } from '../private/data/blocked-phone-number/transformer/blockedPhoneNumberTransformer'
 import { ApiClient } from '../private/data/common/apiClient'
-import { DefaultDeviceKeyWorker } from '../private/data/common/deviceKeyWorker'
+import {
+  DEFAULT_SYMMETRIC_SEALING_ALGORITHM,
+  DefaultDeviceKeyWorker,
+  isSymmetricSealingAlgorithm,
+} from '../private/data/common/deviceKeyWorker'
 import { PrivateSudoTelephonyClientOptions } from '../private/data/common/privateSudoTelephonyClientOptions'
 import { DefaultConfigurationDataService } from '../private/data/configuration/defaultConfigurationDataService'
 import { ConfigurationDataTransformer } from '../private/data/configuration/transformer/configurationDataTransformer'
@@ -29,6 +36,12 @@ import { PhoneNumberSearchTransformer } from '../private/data/phone-number-searc
 import { DefaultPhoneNumberService } from '../private/data/phone-number/defaultPhoneNumberService'
 import { PhoneNumberTransformer } from '../private/data/phone-number/transformer/phoneNumberTransformer'
 import { ListPhoneNumbersOutput } from '../private/domain/entities/phone-number/phoneNumberService'
+import { BlockPhoneNumbersUseCase } from '../private/domain/use-cases/blocked-phone-number/blockPhoneNumbersUseCase'
+import {
+  ListBlockedPhoneNumbersUseCase,
+  ListBlockedPhoneNumbersUseCaseOutput,
+} from '../private/domain/use-cases/blocked-phone-number/listBlockedPhoneNumbersUseCase'
+import { UnblockPhoneNumbersUseCase } from '../private/domain/use-cases/blocked-phone-number/unblockPhoneNumbersUseCase'
 import { GetConfigurationDataUseCase } from '../private/domain/use-cases/configuration/getConfigurationDataUseCase'
 import { GetSupportedCountriesUseCase } from '../private/domain/use-cases/country/getSupportedCountriesUseCase'
 import { CreateSingletonKeysIfAbsentUseCase } from '../private/domain/use-cases/key/createSingletonKeysIfAbsentUseCase'
@@ -53,13 +66,16 @@ import { ProvisionPhoneNumberUseCase } from '../private/domain/use-cases/phone-n
 import { SubscribeToPhoneNumbersUseCase } from '../private/domain/use-cases/phone-number/subscribeToPhoneNumbersUseCase'
 import { UnsubscribeFromPhoneNumbersUseCase } from '../private/domain/use-cases/phone-number/unsubscribeFromPhoneNumbersUseCase'
 import {
+  BlockPhoneNumbersInput,
   DeletePhoneMessagesInput,
+  ListBlockedPhoneNumbersInput,
   ListPhoneMessagesForConversationIdInput,
   ListPhoneMessagesForPhoneNumberIdInput,
   ListPhoneNumbersForSudoIdInput,
   ListPhoneNumbersInput,
   ProvisionPhoneNumberInput,
   SearchAvailablePhoneNumbersInput,
+  UnblockPhoneNumbersInput,
   UpdatePhoneMessagesInput,
 } from './inputs'
 import { InvalidArgumentError, KeyPairRemovalFailedError } from './errors'
@@ -69,8 +85,10 @@ import {
   SudoTelephonyClientOptions,
 } from './sudoTelephonyClient'
 import {
+  BlockedPhoneNumberBatchResult,
   ConfigurationData,
   CreateSingletonKeysIfAbsentResult,
+  ListBlockedPhoneNumbersResult,
   ListPhoneMessagesResult,
   PhoneMessage,
   PhoneMessageBatchResult,
@@ -91,10 +109,13 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
   private readonly phoneNumberService: DefaultPhoneNumberService
   private readonly phoneMessageService: DefaultPhoneMessageService
   private readonly phoneMessageUnsealer: DefaultPhoneMessageUnsealer
+  private readonly blockedPhoneNumberService: DefaultBlockedPhoneNumberService
+  private readonly blockedPhoneNumberSealer: DefaultBlockedPhoneNumberSealer
   private readonly configurationDataTransformer: ConfigurationDataTransformer
   private readonly phoneNumberSearchTransformer: PhoneNumberSearchTransformer
   private readonly phoneNumberTransformer: PhoneNumberTransformer
   private readonly phoneMessageTransformer: PhoneMessageTransformer
+  private readonly blockedPhoneNumberTransformer: BlockedPhoneNumberTransformer
   private readonly sortOrderTransformer: SortOrderTransformer
   private readonly enforceSingletonKeyPair: boolean
   private readonly log: Logger
@@ -117,6 +138,15 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
           'keyNamespace must be non-empty and must not contain "."',
         )
       }
+    }
+
+    const symmetricSealingAlgorithm =
+      opts.sudoTelephonyClientConfig?.symmetricSealingAlgorithm ??
+      DEFAULT_SYMMETRIC_SEALING_ALGORITHM
+    if (!isSymmetricSealingAlgorithm(symmetricSealingAlgorithm)) {
+      throw new InvalidArgumentError(
+        `symmetricSealingAlgorithm ${symmetricSealingAlgorithm} is not a supported symmetric algorithm`,
+      )
     }
 
     this.apiClient = privateOptions.apiClient ?? new ApiClient()
@@ -145,11 +175,19 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
       this.phoneNumberService,
       this.deviceKeyWorker,
     )
+    this.blockedPhoneNumberService = new DefaultBlockedPhoneNumberService(
+      this.apiClient,
+    )
+    this.blockedPhoneNumberSealer = new DefaultBlockedPhoneNumberSealer(
+      this.deviceKeyWorker,
+      symmetricSealingAlgorithm,
+    )
 
     this.configurationDataTransformer = new ConfigurationDataTransformer()
     this.phoneNumberSearchTransformer = new PhoneNumberSearchTransformer()
     this.phoneNumberTransformer = new PhoneNumberTransformer()
     this.phoneMessageTransformer = new PhoneMessageTransformer()
+    this.blockedPhoneNumberTransformer = new BlockedPhoneNumberTransformer()
     this.sortOrderTransformer = new SortOrderTransformer()
   }
 
@@ -378,6 +416,53 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
     useCase.execute(subscriptionId)
   }
 
+  // MARK: Blocked phone numbers
+
+  public async blockPhoneNumbers(
+    input: BlockPhoneNumbersInput,
+  ): Promise<BlockedPhoneNumberBatchResult> {
+    this.log.debug(this.blockPhoneNumbers.name, {
+      count: input.phoneNumbers.length,
+      phoneNumberId: input.phoneNumberId,
+    })
+    const useCase = new BlockPhoneNumbersUseCase(
+      this.blockedPhoneNumberService,
+      this.blockedPhoneNumberSealer,
+      this.configurationDataService,
+    )
+    return await useCase.execute({
+      phoneNumbers: input.phoneNumbers,
+      phoneNumberId: input.phoneNumberId,
+    })
+  }
+
+  public async unblockPhoneNumbers(
+    input: UnblockPhoneNumbersInput,
+  ): Promise<BlockedPhoneNumberBatchResult> {
+    this.log.debug(this.unblockPhoneNumbers.name, { count: input.ids.length })
+    const useCase = new UnblockPhoneNumbersUseCase(
+      this.blockedPhoneNumberService,
+      this.configurationDataService,
+    )
+    return await useCase.execute(input.ids)
+  }
+
+  public async listBlockedPhoneNumbers(
+    input?: ListBlockedPhoneNumbersInput,
+  ): Promise<ListBlockedPhoneNumbersResult> {
+    this.log.debug(this.listBlockedPhoneNumbers.name, { input })
+    const useCase = new ListBlockedPhoneNumbersUseCase(
+      this.blockedPhoneNumberService,
+      this.blockedPhoneNumberSealer,
+    )
+    const result = await useCase.execute({
+      phoneNumberId: input?.phoneNumberId,
+      limit: input?.limit,
+      nextToken: input?.nextToken,
+    })
+    return this.toListBlockedPhoneNumbersResult(result)
+  }
+
   // MARK: Keys
 
   public async createSingletonKeysIfAbsent(): Promise<CreateSingletonKeysIfAbsentResult> {
@@ -430,6 +515,32 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
       items,
       failed: result.failed.map((failed) => ({
         item: this.phoneMessageTransformer.fromPartialEntityToAPI(failed.item),
+        cause: failed.cause,
+      })),
+      nextToken: result.nextToken,
+    }
+  }
+
+  private toListBlockedPhoneNumbersResult(
+    result: ListBlockedPhoneNumbersUseCaseOutput,
+  ): ListBlockedPhoneNumbersResult {
+    const items = result.blockedPhoneNumbers.map((blockedPhoneNumber) =>
+      this.blockedPhoneNumberTransformer.fromEntityToAPI(blockedPhoneNumber),
+    )
+    if (result.failed.length === 0) {
+      return {
+        status: ListOperationResultStatus.Success,
+        items,
+        nextToken: result.nextToken,
+      }
+    }
+    return {
+      status: ListOperationResultStatus.Partial,
+      items,
+      failed: result.failed.map((failed) => ({
+        item: this.blockedPhoneNumberTransformer.fromPartialEntityToAPI(
+          failed.item,
+        ),
         cause: failed.cause,
       })),
       nextToken: result.nextToken,

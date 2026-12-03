@@ -32,6 +32,91 @@ export type AvailablePhoneNumber = {
   region?: Maybe<Scalars['String']['output']>
 }
 
+/** A number to block. */
+export type BlockPhoneNumberInput = {
+  /**
+   * The number to block: E.164, for example +14155550123, or a short code.
+   * Spaces, dashes, dots and parentheses are ignored. The service does not keep
+   * it in a form it can read.
+   */
+  phoneNumber: Scalars['String']['input']
+  /**
+   * The same number sealed with one of the client's keys, returned by
+   * listBlockedPhoneNumbers so that the client can show its blocklist.
+   */
+  sealedValue: SealedAttributeInput
+}
+
+/** Input for blockPhoneNumbers. */
+export type BlockPhoneNumbersInput = {
+  /**
+   * One of the caller's PROVISIONING, ACTIVE or SUSPENDED phone numbers, to block
+   * the numbers for it only. Omit to block them for every phone number of the
+   * caller, including numbers provisioned later.
+   */
+  phoneNumberId?: InputMaybe<Scalars['ID']['input']>
+  /** The numbers to block. */
+  phoneNumbers: Array<BlockPhoneNumberInput>
+}
+
+/**
+ * A number the caller has blocked. A block covers all inbound communication from
+ * the number to the phone numbers the block covers. Today that is SMS: messages
+ * are dropped, so they are not stored and raise no notification or event.
+ * Channels added later, such as calls and voicemail, will respect the same
+ * blocks. Communication received before the block is kept. Blocking does not
+ * affect sending.
+ */
+export type BlockedPhoneNumber = {
+  /** Time in milliseconds since 1970-01-01T00:00:00Z when the object was created. */
+  createdAtEpochMs: Scalars['Float']['output']
+  /**
+   * ID of the block. The same number blocked in the same scope always has the
+   * same ID.
+   */
+  id: Scalars['ID']['output']
+  /** ID of the user who blocked the number. */
+  owner: Scalars['ID']['output']
+  /**
+   * Owners of the phone number a block of one phone number applies to. Empty for
+   * a block of every phone number of the user.
+   */
+  owners: Array<Owner>
+  /**
+   * The phone number the block applies to. Null when it applies to every phone
+   * number of the user.
+   */
+  phoneNumberId?: Maybe<Scalars['ID']['output']>
+  /** The blocked number, as sealed by the client when it blocked it. */
+  sealedValue: SealedAttribute
+  /** Time in milliseconds since 1970-01-01T00:00:00Z when the object was last updated. */
+  updatedAtEpochMs: Scalars['Float']['output']
+  /** Version of this object, incremented on each update. */
+  version: Scalars['Int']['output']
+}
+
+/** The outcome of blockPhoneNumbers or unblockPhoneNumbers. */
+export type BlockedPhoneNumberBatchResult = {
+  /**
+   * IDs of the blocks the operation did not apply to. The operation's
+   * description says when.
+   */
+  failedIds: Array<Scalars['ID']['output']>
+  /**
+   * IDs of the blocks the operation applied to. For blockPhoneNumbers, the ID of
+   * each number's block, in request order.
+   */
+  succeededIds: Array<Scalars['ID']['output']>
+}
+
+/** A page of blocked numbers. */
+export type BlockedPhoneNumberConnection = {
+  /** The blocked numbers on this page. */
+  items: Array<BlockedPhoneNumber>
+  /** Pass to the next request to get the next page. Null on the last page. */
+  nextToken?: Maybe<Scalars['String']['output']>
+}
+
 /** Input for deletePhoneMessages. */
 export type DeletePhoneMessagesInput = {
   /** IDs of the messages to delete. At most 100. */
@@ -45,6 +130,19 @@ export type KeyFormat =
   /** X.509 SubjectPublicKeyInfo. */
   | 'SPKI'
   | '%future added value'
+
+/** Input for listBlockedPhoneNumbers. */
+export type ListBlockedPhoneNumbersInput = {
+  /** Maximum number of items per page. */
+  limit?: InputMaybe<Scalars['Int']['input']>
+  /** The nextToken returned by the previous page. Omit for the first page. */
+  nextToken?: InputMaybe<Scalars['String']['input']>
+  /**
+   * List only the blocks of this phone number. Omit to list every block of the
+   * caller, of every scope.
+   */
+  phoneNumberId?: InputMaybe<Scalars['ID']['input']>
+}
 
 /** Input for listPhoneMessagesForConversationId. */
 export type ListPhoneMessagesForConversationIdInput = {
@@ -104,6 +202,18 @@ export type ListPhoneNumbersInput = {
 }
 
 export type Mutation = {
+  /**
+   * Block numbers for the caller, so that all inbound communication from them is
+   * dropped (SMS today; later channels respect the same blocks).
+   * Blocking a number that is already blocked in the same scope succeeds and
+   * keeps its block.
+   * Errors: InvalidArgumentError when a number is not E.164 or a short code, or
+   * a sealedValue has an unknown plainTextType; LimitExceededError when the
+   * request names more than blockPhoneNumbersLimit numbers; PhoneNumberNotFound
+   * when phoneNumberId names no number of the caller; InvalidPhoneNumberState
+   * when that number is RELEASED or FAILED.
+   */
+  blockPhoneNumbers: BlockedPhoneNumberBatchResult
   /** Delete up to 100 of the caller's phone messages. */
   deletePhoneMessages: PhoneMessageBatchResult
   /**
@@ -136,8 +246,20 @@ export type Mutation = {
    * onPhoneNumberUpdate subscribers. IAM only.
    */
   publishPhoneNumberUpdate?: Maybe<PhoneNumber>
+  /**
+   * Remove blocks of the caller. An ID with no block is reported in succeededIds,
+   * so repeating an unblock succeeds. A block of another user is reported in
+   * failedIds and never removed.
+   * Errors: LimitExceededError when the request names more than
+   * unblockPhoneNumbersLimit ids.
+   */
+  unblockPhoneNumbers: BlockedPhoneNumberBatchResult
   /** Set the read state of up to 100 of the caller's phone messages. */
   updatePhoneMessages: PhoneMessageBatchResult
+}
+
+export type MutationBlockPhoneNumbersArgs = {
+  input: BlockPhoneNumbersInput
 }
 
 export type MutationDeletePhoneMessagesArgs = {
@@ -158,6 +280,10 @@ export type MutationPublishPhoneMessageEventArgs = {
 
 export type MutationPublishPhoneNumberUpdateArgs = {
   input: PhoneNumberUpdateInput
+}
+
+export type MutationUnblockPhoneNumbersArgs = {
+  input: UnblockPhoneNumbersInput
 }
 
 export type MutationUpdatePhoneMessagesArgs = {
@@ -481,6 +607,14 @@ export type Query = {
   /** Returns configuration related to the telephony service configuration. */
   getTelephonyConfig: TelephonyConfigurationData
   /**
+   * List the caller's blocked numbers, oldest first. With a phoneNumberId, only
+   * the blocks of that phone number are listed. A nextToken that the service
+   * cannot decode, or that was issued by another list, is rejected with
+   * InvalidArgumentError.
+   * Errors: PhoneNumberNotFound when phoneNumberId names no number of the caller.
+   */
+  listBlockedPhoneNumbers: BlockedPhoneNumberConnection
+  /**
    * List the caller's messages of one conversation, newest first by default. A
    * nextToken that the service cannot decode, or that was issued by another list
    * or for another conversation, is rejected with InvalidArgumentError.
@@ -523,6 +657,10 @@ export type QueryGetPhoneNumberArgs = {
   id: Scalars['ID']['input']
 }
 
+export type QueryListBlockedPhoneNumbersArgs = {
+  input?: InputMaybe<ListBlockedPhoneNumbersInput>
+}
+
 export type QueryListPhoneMessagesForConversationIdArgs = {
   input: ListPhoneMessagesForConversationIdInput
 }
@@ -541,6 +679,48 @@ export type QueryListPhoneNumbersForSudoIdArgs = {
 
 export type QuerySearchAvailablePhoneNumbersArgs = {
   input: SearchAvailablePhoneNumbersInput
+}
+
+/** A value sealed by the client. */
+export type SealedAttribute = {
+  /**
+   * Algorithm specifier. Specifies the cryptographic algorithms and payload
+   * format used to create the sealed data.
+   */
+  algorithm: Scalars['String']['output']
+  /**
+   * Base64 encoded sealed data. The algorithm specifier determines how the sealed
+   * data blob is constructed.
+   */
+  base64EncodedSealedData: Scalars['String']['output']
+  /** Unique identifier for the cryptographic key used to create the sealed data. */
+  keyId: Scalars['String']['output']
+  /**
+   * Data type of the plaintext sealed. Valid values are "string", "int64-string"
+   * and "json-string". Any "*string" type is UTF-8 encoded.
+   */
+  plainTextType: Scalars['String']['output']
+}
+
+/** Sealed attribute input. */
+export type SealedAttributeInput = {
+  /**
+   * Algorithm specifier. Specifies the cryptographic algorithms and payload
+   * format used to create the sealed data.
+   */
+  algorithm: Scalars['String']['input']
+  /**
+   * Base64 encoded sealed data. The algorithm specifier determines how the sealed
+   * data blob is constructed.
+   */
+  base64EncodedSealedData: Scalars['String']['input']
+  /** Unique identifier for the cryptographic key used to create the sealed data. */
+  keyId: Scalars['String']['input']
+  /**
+   * Data type of the plaintext sealed. Valid values are "string", "int64-string"
+   * and "json-string". Any "*string" type is UTF-8 encoded.
+   */
+  plainTextType: Scalars['String']['input']
 }
 
 /**
@@ -656,6 +836,11 @@ export type SubscriptionOnPhoneNumberUpdateArgs = {
  * without hard-coding them.
  */
 export type TelephonyConfigurationData = {
+  /**
+   * The most numbers one blockPhoneNumbers request may name. A blocklist itself
+   * has no size limit.
+   */
+  blockPhoneNumbersLimit: Scalars['Int']['output']
   /** The most message ids one deletePhoneMessages request may name. */
   deletePhoneMessagesLimit: Scalars['Int']['output']
   /** The page size of the list queries when the request sets no limit. */
@@ -685,8 +870,16 @@ export type TelephonyConfigurationData = {
    * number provisioned without a proof belongs to the user only.
    */
   sudoOwnershipProofRequired: Scalars['Boolean']['output']
+  /** The most ids one unblockPhoneNumbers request may name. */
+  unblockPhoneNumbersLimit: Scalars['Int']['output']
   /** The most message ids one updatePhoneMessages request may name. */
   updatePhoneMessagesLimit: Scalars['Int']['output']
+}
+
+/** Input for unblockPhoneNumbers. */
+export type UnblockPhoneNumbersInput = {
+  /** IDs of the blocks to remove, as listBlockedPhoneNumbers returns them. */
+  ids: Array<Scalars['ID']['input']>
 }
 
 /** Input for updatePhoneMessages. */

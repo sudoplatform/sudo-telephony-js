@@ -9,6 +9,7 @@ import {
   DecodeError,
   DefaultSudoKeyArchive,
   DefaultSudoKeyManager,
+  EncryptionAlgorithm,
   FatalError,
   PublicKeyFormat,
   SudoKeyManager,
@@ -26,7 +27,9 @@ import {
 } from 'ts-mockito'
 import {
   DefaultDeviceKeyWorker,
+  isSymmetricSealingAlgorithm,
   SINGLETON_PUBLIC_KEY_ID,
+  SYMMETRIC_KEY_ID,
   toKeyNamespace,
 } from '../../../../../src/private/data/common/deviceKeyWorker'
 import {
@@ -134,6 +137,43 @@ describe('DefaultDeviceKeyWorker Test Suite', () => {
         verify(mockKeyManager.removeAllKeys()).once()
       })
     })
+
+    describe('getCurrentSymmetricKeyId', () => {
+      it('returns undefined for an empty record', async () => {
+        when(mockKeyManager.getPassword(SYMMETRIC_KEY_ID)).thenResolve(
+          new ArrayBuffer(0),
+        )
+
+        await expect(
+          instanceUnderTest.getCurrentSymmetricKeyId(),
+        ).resolves.toBeUndefined()
+        verify(mockKeyManager.doesSymmetricKeyExist(anything())).never()
+      })
+    })
+
+    describe('getOrCreateSymmetricKey', () => {
+      it('deletes the generated key and rethrows when recording its ID fails', async () => {
+        when(mockKeyManager.getPassword(SYMMETRIC_KEY_ID)).thenResolve(
+          undefined,
+        )
+        when(mockKeyManager.generateSymmetricKey(anything())).thenResolve()
+        when(mockKeyManager.deletePassword(SYMMETRIC_KEY_ID)).thenResolve()
+        when(
+          mockKeyManager.addPassword(anything(), SYMMETRIC_KEY_ID),
+        ).thenReject(new Error('storage full'))
+        when(mockKeyManager.deleteSymmetricKey(anything())).thenResolve()
+
+        await expect(
+          instanceUnderTest.getOrCreateSymmetricKey(),
+        ).rejects.toThrow('storage full')
+
+        const [generatedId] = capture(
+          mockKeyManager.generateSymmetricKey,
+        ).first()
+        const [deletedId] = capture(mockKeyManager.deleteSymmetricKey).first()
+        expect(deletedId).toBe(generatedId)
+      })
+    })
   })
 
   describe('with a real key manager', () => {
@@ -207,7 +247,248 @@ describe('DefaultDeviceKeyWorker Test Suite', () => {
       })
     })
 
+    describe('getOrCreateSymmetricKey', () => {
+      it('creates the symmetric key when there is none', async () => {
+        await expect(
+          instanceUnderTest.getCurrentSymmetricKeyId(),
+        ).resolves.toBeUndefined()
+
+        const result = await instanceUnderTest.getOrCreateSymmetricKey()
+
+        expect(result.created).toBe(true)
+        await expect(
+          instanceUnderTest.getCurrentSymmetricKeyId(),
+        ).resolves.toBe(result.keyId)
+        await expect(
+          instanceUnderTest.symmetricKeyExists(result.keyId),
+        ).resolves.toBe(true)
+        const storedId = await keyManager.getPassword(SYMMETRIC_KEY_ID)
+        expect(new TextDecoder().decode(storedId)).toBe(result.keyId)
+      })
+
+      it('returns the same key on a second call', async () => {
+        const first = await instanceUnderTest.getOrCreateSymmetricKey()
+
+        const second = await instanceUnderTest.getOrCreateSymmetricKey()
+
+        expect(second).toStrictEqual({ created: false, keyId: first.keyId })
+      })
+
+      it('replaces a recorded key that is missing', async () => {
+        const lost = await instanceUnderTest.getOrCreateSymmetricKey()
+        await keyManager.deleteSymmetricKey(lost.keyId)
+
+        const replacement = await instanceUnderTest.getOrCreateSymmetricKey()
+
+        expect(replacement.created).toBe(true)
+        expect(replacement.keyId).not.toBe(lost.keyId)
+        await expect(
+          instanceUnderTest.getCurrentSymmetricKeyId(),
+        ).resolves.toBe(replacement.keyId)
+      })
+
+      it('creates one key for concurrent first calls', async () => {
+        const results = await Promise.all([
+          instanceUnderTest.getOrCreateSymmetricKey(),
+          instanceUnderTest.getOrCreateSymmetricKey(),
+          instanceUnderTest.getOrCreateSymmetricKey(),
+        ])
+
+        expect(new Set(results.map((result) => result.keyId)).size).toBe(1)
+        expect(results.filter((result) => result.created)).toHaveLength(1)
+      })
+
+      it('is cleared by removeAllKeys', async () => {
+        await instanceUnderTest.getOrCreateSymmetricKey()
+
+        await instanceUnderTest.removeAllKeys()
+
+        await expect(
+          instanceUnderTest.getCurrentSymmetricKeyId(),
+        ).resolves.toBeUndefined()
+      })
+    })
+
+    describe('sealStringWithSymmetricKeyId and unsealStringWithSymmetricKeyId', () => {
+      describe.each([
+        {
+          algorithm: EncryptionAlgorithm.AesGcmNoPadding,
+          ivSize: 12,
+          sealedSize: (plainTextSize: number) => 12 + plainTextSize + 16,
+          tooShort: 27,
+        },
+        {
+          algorithm: EncryptionAlgorithm.AesCbcPkcs7Padding,
+          ivSize: 16,
+          sealedSize: (plainTextSize: number) =>
+            16 + (Math.floor(plainTextSize / 16) + 1) * 16,
+          tooShort: 31,
+        },
+      ])('with $algorithm', ({ algorithm, ivSize, sealedSize, tooShort }) => {
+        it.each(['+14155550123', 'Hello, 世界 👋'])(
+          'round trips %s',
+          async (plainText) => {
+            const { keyId } = await instanceUnderTest.getOrCreateSymmetricKey()
+
+            const sealed = await instanceUnderTest.sealStringWithSymmetricKeyId(
+              keyId,
+              plainText,
+              algorithm,
+            )
+
+            await expect(
+              instanceUnderTest.unsealStringWithSymmetricKeyId(
+                keyId,
+                sealed,
+                algorithm,
+              ),
+            ).resolves.toBe(plainText)
+          },
+        )
+
+        it('writes a random IV followed by the ciphertext', async () => {
+          const { keyId } = await instanceUnderTest.getOrCreateSymmetricKey()
+          const plainText = '+14155550123'
+
+          const sealed = await instanceUnderTest.sealStringWithSymmetricKeyId(
+            keyId,
+            plainText,
+            algorithm,
+          )
+
+          expect(Base64.decode(sealed).byteLength).toBe(
+            sealedSize(new TextEncoder().encode(plainText).byteLength),
+          )
+          expect(
+            new Uint8Array(Base64.decode(sealed).slice(0, ivSize)).some(
+              (byte) => byte !== 0,
+            ),
+          ).toBe(true)
+        })
+
+        it('seals the same text differently each time', async () => {
+          const { keyId } = await instanceUnderTest.getOrCreateSymmetricKey()
+
+          const first = await instanceUnderTest.sealStringWithSymmetricKeyId(
+            keyId,
+            'same',
+            algorithm,
+          )
+          const second = await instanceUnderTest.sealStringWithSymmetricKeyId(
+            keyId,
+            'same',
+            algorithm,
+          )
+
+          expect(first).not.toBe(second)
+        })
+
+        it('rejects a value too short to hold an IV and a ciphertext', async () => {
+          const { keyId } = await instanceUnderTest.getOrCreateSymmetricKey()
+
+          await expect(
+            instanceUnderTest.unsealStringWithSymmetricKeyId(
+              keyId,
+              Base64.encode(new ArrayBuffer(tooShort)),
+              algorithm,
+            ),
+          ).rejects.toThrow(DecodeError)
+        })
+      })
+
+      it('fails when AES-GCM ciphertext has been altered', async () => {
+        const { keyId } = await instanceUnderTest.getOrCreateSymmetricKey()
+        const sealed = new Uint8Array(
+          Base64.decode(
+            await instanceUnderTest.sealStringWithSymmetricKeyId(
+              keyId,
+              'secret',
+              EncryptionAlgorithm.AesGcmNoPadding,
+            ),
+          ),
+        )
+        sealed[12] ^= 0xff
+
+        await expect(
+          instanceUnderTest.unsealStringWithSymmetricKeyId(
+            keyId,
+            Base64.encode(sealed.buffer),
+            EncryptionAlgorithm.AesGcmNoPadding,
+          ),
+        ).rejects.toThrow()
+      })
+
+      it('does not unseal with a different algorithm than it was sealed with', async () => {
+        const { keyId } = await instanceUnderTest.getOrCreateSymmetricKey()
+        const sealed = await instanceUnderTest.sealStringWithSymmetricKeyId(
+          keyId,
+          '+14155550123',
+          EncryptionAlgorithm.AesCbcPkcs7Padding,
+        )
+
+        await expect(
+          instanceUnderTest.unsealStringWithSymmetricKeyId(
+            keyId,
+            sealed,
+            EncryptionAlgorithm.AesGcmNoPadding,
+          ),
+        ).rejects.toThrow()
+      })
+
+      it('rejects an algorithm that is not symmetric', async () => {
+        const { keyId } = await instanceUnderTest.getOrCreateSymmetricKey()
+
+        await expect(
+          instanceUnderTest.sealStringWithSymmetricKeyId(
+            keyId,
+            'secret',
+            EncryptionAlgorithm.RsaOaepSha1,
+          ),
+        ).rejects.toThrow(InvalidArgumentError)
+        await expect(
+          instanceUnderTest.unsealStringWithSymmetricKeyId(
+            keyId,
+            Base64.encode(new ArrayBuffer(64)),
+            EncryptionAlgorithm.RsaOaepSha1,
+          ),
+        ).rejects.toThrow(InvalidArgumentError)
+      })
+    })
+
+    describe('isSymmetricSealingAlgorithm', () => {
+      it.each([
+        [EncryptionAlgorithm.AesGcmNoPadding, true],
+        [EncryptionAlgorithm.AesCbcPkcs7Padding, true],
+        [EncryptionAlgorithm.RsaOaepSha1, false],
+        ['RSAEncryptionOAEPAESGCM', false],
+        ['', false],
+      ])('returns %s for %j', (algorithm, expected) => {
+        expect(isSymmetricSealingAlgorithm(algorithm)).toBe(expected)
+      })
+    })
+
     describe('exportKeys and importKeys', () => {
+      it('carries the symmetric key and its record to another key store', async () => {
+        const { keyId } = await instanceUnderTest.getOrCreateSymmetricKey()
+        const sealed = await instanceUnderTest.sealStringWithSymmetricKeyId(
+          keyId,
+          '+14155550123',
+          EncryptionAlgorithm.AesGcmNoPadding,
+        )
+        const target = new DefaultDeviceKeyWorker(newKeyManager())
+
+        await target.importKeys(await instanceUnderTest.exportKeys())
+
+        await expect(target.getCurrentSymmetricKeyId()).resolves.toBe(keyId)
+        await expect(
+          target.unsealStringWithSymmetricKeyId(
+            keyId,
+            sealed,
+            EncryptionAlgorithm.AesGcmNoPadding,
+          ),
+        ).resolves.toBe('+14155550123')
+      })
+
       it('makes sealed values readable on another key store', async () => {
         const { id } = await instanceUnderTest.generateKeyPair()
         const sealed = await sealString(keyManager, id, 'moved')

@@ -21,6 +21,12 @@ import {
 import { GraphQLClient } from '@sudoplatform/sudo-user'
 import Observable from 'zen-observable'
 import {
+  BlockPhoneNumbersDocument,
+  BlockPhoneNumbersInput,
+  BlockPhoneNumbersMutation,
+  BlockPhoneNumbersMutationVariables,
+  BlockedPhoneNumberBatchResult,
+  BlockedPhoneNumberConnection,
   DeletePhoneMessagesDocument,
   DeletePhoneMessagesInput,
   DeletePhoneMessagesMutation,
@@ -40,6 +46,10 @@ import {
   GetTelephonyConfigDocument,
   GetTelephonyConfigQuery,
   GetTelephonyConfigQueryVariables,
+  ListBlockedPhoneNumbersDocument,
+  ListBlockedPhoneNumbersInput,
+  ListBlockedPhoneNumbersQuery,
+  ListBlockedPhoneNumbersQueryVariables,
   ListPhoneMessagesForConversationIdDocument,
   ListPhoneMessagesForConversationIdInput,
   ListPhoneMessagesForConversationIdQuery,
@@ -77,6 +87,10 @@ import {
   SearchAvailablePhoneNumbersQuery,
   SearchAvailablePhoneNumbersQueryVariables,
   TelephonyConfigurationDataFragment,
+  UnblockPhoneNumbersDocument,
+  UnblockPhoneNumbersInput,
+  UnblockPhoneNumbersMutation,
+  UnblockPhoneNumbersMutationVariables,
   UpdatePhoneMessagesDocument,
   UpdatePhoneMessagesInput,
   UpdatePhoneMessagesMutation,
@@ -252,6 +266,41 @@ export class ApiClient {
       calleeName: this.updatePhoneMessages.name,
     })
     return data.updatePhoneMessages
+  }
+
+  // MARK: Blocked phone numbers
+
+  public async blockPhoneNumbers(
+    input: BlockPhoneNumbersInput,
+  ): Promise<BlockedPhoneNumberBatchResult> {
+    const data = await this.performMutation<BlockPhoneNumbersMutation>({
+      mutation: BlockPhoneNumbersDocument,
+      variables: { input } as BlockPhoneNumbersMutationVariables,
+      calleeName: this.blockPhoneNumbers.name,
+    })
+    return data.blockPhoneNumbers
+  }
+
+  public async unblockPhoneNumbers(
+    input: UnblockPhoneNumbersInput,
+  ): Promise<BlockedPhoneNumberBatchResult> {
+    const data = await this.performMutation<UnblockPhoneNumbersMutation>({
+      mutation: UnblockPhoneNumbersDocument,
+      variables: { input } as UnblockPhoneNumbersMutationVariables,
+      calleeName: this.unblockPhoneNumbers.name,
+    })
+    return data.unblockPhoneNumbers
+  }
+
+  public async listBlockedPhoneNumbers(
+    input?: ListBlockedPhoneNumbersInput,
+  ): Promise<BlockedPhoneNumberConnection> {
+    const data = await this.performQuery<ListBlockedPhoneNumbersQuery>({
+      query: ListBlockedPhoneNumbersDocument,
+      variables: { input } as ListBlockedPhoneNumbersQueryVariables,
+      calleeName: this.listBlockedPhoneNumbers.name,
+    })
+    return data.listBlockedPhoneNumbers
   }
 
   // MARK: Subscriptions

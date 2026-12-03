@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+export * from './blockedPhoneNumber'
+export * from './blockedPhoneNumberBatchResult'
 export * from './configurationData'
 export * from './createSingletonKeysIfAbsentResult'
 export * from './phoneMessage'

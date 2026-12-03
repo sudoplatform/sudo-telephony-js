@@ -5,6 +5,7 @@
  */
 
 import {
+  BlockedPhoneNumberFragment,
   OnPhoneMessageEventSubscription,
   PhoneNumberFragment,
   PhoneNumberSearchFragment,
@@ -29,6 +30,8 @@ export class GraphQLDataFactory {
     listMaxLimit: 100,
     deletePhoneMessagesLimit: 100,
     updatePhoneMessagesLimit: 100,
+    blockPhoneNumbersLimit: 100,
+    unblockPhoneNumbersLimit: 100,
   }
 
   static readonly phoneNumberSearch: PhoneNumberSearchFragment = {
@@ -97,4 +100,25 @@ export class GraphQLDataFactory {
     version: 1,
     updatedAtEpochMs: 2.0,
   }
+
+  static readonly blockedPhoneNumber: BlockedPhoneNumberFragment = {
+    ...GraphQLDataFactory.commonProps,
+    id: 'testBlockedPhoneNumberId',
+    owners: [],
+    phoneNumberId: null,
+    sealedValue: {
+      algorithm: 'AES/GCM/NoPadding',
+      keyId: 'testSymmetricKeyId',
+      plainTextType: 'string',
+      base64EncodedSealedData: 'sealedPhoneNumber',
+    },
+  }
+
+  static readonly blockedPhoneNumberForPhoneNumber: BlockedPhoneNumberFragment =
+    {
+      ...GraphQLDataFactory.blockedPhoneNumber,
+      id: 'testBlockedPhoneNumberForPhoneNumberId',
+      owners: [{ id: 'testSudoId', issuer: 'sudoplatform.sudoservice' }],
+      phoneNumberId: 'testPhoneNumberId',
+    }
 }

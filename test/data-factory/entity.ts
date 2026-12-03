@@ -5,6 +5,12 @@
  */
 
 import {
+  BlockedPhoneNumberEntity,
+  PartialBlockedPhoneNumberEntity,
+  SealedBlockedPhoneNumberEntity,
+} from '../../src/private/domain/entities/blocked-phone-number/blockedPhoneNumberEntity'
+import { SealedAttributeEntity } from '../../src/private/domain/entities/common/sealedAttributeEntity'
+import {
   PartialPhoneMessageEntity,
   PhoneMessageChangeTypeEntity,
   PhoneMessageDirectionEntity,
@@ -40,6 +46,8 @@ export class EntityDataFactory {
     listMaxLimit: 100,
     deletePhoneMessagesLimit: 100,
     updatePhoneMessagesLimit: 100,
+    blockPhoneNumbersLimit: 100,
+    unblockPhoneNumbersLimit: 100,
   }
 
   static readonly phoneNumberSearch: PhoneNumberSearchEntity = {
@@ -115,5 +123,48 @@ export class EntityDataFactory {
     owners: [{ id: 'testSudoId', issuer: 'sudoplatform.sudoservice' }],
     version: 1,
     updatedAt: new Date(2.0),
+  }
+
+  static readonly sealedAttribute: SealedAttributeEntity = {
+    algorithm: 'AES/GCM/NoPadding',
+    keyId: 'testSymmetricKeyId',
+    plainTextType: 'string',
+    base64EncodedSealedData: 'sealedPhoneNumber',
+  }
+
+  static readonly partialBlockedPhoneNumber: PartialBlockedPhoneNumberEntity = {
+    ...EntityDataFactory.commonProps,
+    id: 'testBlockedPhoneNumberId',
+    owners: [],
+    phoneNumberId: undefined,
+  }
+
+  static readonly sealedBlockedPhoneNumber: SealedBlockedPhoneNumberEntity = {
+    ...EntityDataFactory.partialBlockedPhoneNumber,
+    sealedValue: EntityDataFactory.sealedAttribute,
+  }
+
+  static readonly blockedPhoneNumber: BlockedPhoneNumberEntity = {
+    ...EntityDataFactory.partialBlockedPhoneNumber,
+    phoneNumber: '+14155550199',
+  }
+
+  static readonly partialBlockedPhoneNumberForPhoneNumber: PartialBlockedPhoneNumberEntity =
+    {
+      ...EntityDataFactory.commonProps,
+      id: 'testBlockedPhoneNumberForPhoneNumberId',
+      owners: [{ id: 'testSudoId', issuer: 'sudoplatform.sudoservice' }],
+      phoneNumberId: 'testPhoneNumberId',
+    }
+
+  static readonly sealedBlockedPhoneNumberForPhoneNumber: SealedBlockedPhoneNumberEntity =
+    {
+      ...EntityDataFactory.partialBlockedPhoneNumberForPhoneNumber,
+      sealedValue: EntityDataFactory.sealedAttribute,
+    }
+
+  static readonly blockedPhoneNumberForPhoneNumber: BlockedPhoneNumberEntity = {
+    ...EntityDataFactory.partialBlockedPhoneNumberForPhoneNumber,
+    phoneNumber: '+14155550199',
   }
 }

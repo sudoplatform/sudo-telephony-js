@@ -21,7 +21,7 @@ instance of the client.</p>
 <ul class="tsd-hierarchy">
 <li><a href="../interfaces/SudoTelephonyClient.html" class="tsd-signature-type tsd-kind-interface">SudoTelephonyClient</a></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:83</li></ul></aside>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:101</li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -33,7 +33,8 @@ instance of the client.</p>
 </div></section>
 <section class="tsd-index-section">
 <h3 class="tsd-index-heading tsd-anchor-link" id="methods">Methods<a href="#methods" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<div class="tsd-index-list"><a href="#createsingletonkeysifabsent" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Singleton<wbr/>Keys<wbr/>If<wbr/>Absent</span></a>
+<div class="tsd-index-list"><a href="#blockphonenumbers" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>block<wbr/>Phone<wbr/>Numbers</span></a>
+<a href="#createsingletonkeysifabsent" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Singleton<wbr/>Keys<wbr/>If<wbr/>Absent</span></a>
 <a href="#deletephonemessages" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>delete<wbr/>Phone<wbr/>Messages</span></a>
 <a href="#deprovisionphonenumber" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>deprovision<wbr/>Phone<wbr/>Number</span></a>
 <a href="#exportkeys" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>export<wbr/>Keys</span></a>
@@ -42,6 +43,7 @@ instance of the client.</p>
 <a href="#getphonenumber" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Phone<wbr/>Number</span></a>
 <a href="#getsupportedcountries" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Supported<wbr/>Countries</span></a>
 <a href="#importkeys" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>import<wbr/>Keys</span></a>
+<a href="#listblockedphonenumbers" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Blocked<wbr/>Phone<wbr/>Numbers</span></a>
 <a href="#listphonemessagesforconversationid" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Messages<wbr/>For<wbr/>Conversation<wbr/>Id</span></a>
 <a href="#listphonemessagesforphonenumberid" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Messages<wbr/>For<wbr/>Phone<wbr/>Number<wbr/>Id</span></a>
 <a href="#listphonenumbers" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Numbers</span></a>
@@ -51,6 +53,7 @@ instance of the client.</p>
 <a href="#searchavailablephonenumbers" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>search<wbr/>Available<wbr/>Phone<wbr/>Numbers</span></a>
 <a href="#subscribetophonemessages" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>subscribe<wbr/>To<wbr/>Phone<wbr/>Messages</span></a>
 <a href="#subscribetophonenumbers" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>subscribe<wbr/>To<wbr/>Phone<wbr/>Numbers</span></a>
+<a href="#unblockphonenumbers" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>unblock<wbr/>Phone<wbr/>Numbers</span></a>
 <a href="#unsubscribefromphonemessages" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>unsubscribe<wbr/>From<wbr/>Phone<wbr/>Messages</span></a>
 <a href="#unsubscribefromphonenumbers" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>unsubscribe<wbr/>From<wbr/>Phone<wbr/>Numbers</span></a>
 <a href="#updatephonemessages" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>update<wbr/>Phone<wbr/>Messages</span></a>
@@ -70,10 +73,54 @@ instance of the client.</p>
 <li><span><span class="tsd-kind-parameter">opts</span>: <a href="../types/SudoTelephonyClientOptions.html" class="tsd-signature-type tsd-kind-type-alias">SudoTelephonyClientOptions</a></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">DefaultSudoTelephonyClient</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:102</li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:123</li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="blockphonenumbers"><span>block<wbr/>Phone<wbr/>Numbers</span><a href="#blockphonenumbers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="blockphonenumbers-1"><span class="tsd-kind-call-signature">blockPhoneNumbers</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">input</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/BlockPhoneNumbersInput.html" class="tsd-signature-type tsd-kind-interface">BlockPhoneNumbersInput</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/BlockedPhoneNumberBatchResult.html" class="tsd-signature-type tsd-kind-interface">BlockedPhoneNumberBatchResult</a><span class="tsd-signature-symbol">&gt;</span><a href="#blockphonenumbers-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Block numbers from reaching the caller's phone numbers.</p>
+<p>A block covers all inbound communication from the number. The service drops a message
+from a blocked number without a notification or event. By default a block applies to every phone number of
+the caller, including numbers provisioned later; set <a href="../interfaces/BlockPhoneNumbersInput.html#phonenumberid" class="tsd-kind-property">BlockPhoneNumbersInput.phoneNumberId</a> to limit it
+to one number. Messages received before the block are kept, and sending to a blocked number is not affected.</p>
+<p>Blocking a number that is already blocked in the same scope succeeds with the same ID, so the call is safe to
+repeat. The existing block keeps its original sealed number. If that number was sealed with a key this device
+does not hold, for example after <a href="../interfaces/SudoTelephonyClient.html#reset" class="tsd-kind-method">SudoTelephonyClient.reset</a>, blocking it again does not make it readable;
+unblock it with <a href="../interfaces/SudoTelephonyClient.html#unblockphonenumbers" class="tsd-kind-method">SudoTelephonyClient.unblockPhoneNumbers</a> and then block it again. A list longer than <a href="../interfaces/ConfigurationData.html#blockphonenumberslimit" class="tsd-kind-property">ConfigurationData.blockPhoneNumbersLimit</a> is sent as several requests, one
+after another. If a later request fails, the error is thrown and the earlier requests stay applied; repeat the
+call to finish.</p>
+<p>Each number is sealed with the user's symmetric key so that <a href="../interfaces/SudoTelephonyClient.html#listblockedphonenumbers" class="tsd-kind-method">SudoTelephonyClient.listBlockedPhoneNumbers</a>
+can show it. The first block on a device that has no symmetric key creates one, which changes the device's key
+material, so back the keys up again with <a href="../interfaces/SudoTelephonyClient.html#exportkeys" class="tsd-kind-method">SudoTelephonyClient.exportKeys</a>.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">input</span>: <a href="../interfaces/BlockPhoneNumbersInput.html" class="tsd-signature-type tsd-kind-interface">BlockPhoneNumbersInput</a></span>
+<div class="tsd-comment tsd-typography"><p>Parameters used to block a list of numbers.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/BlockedPhoneNumberBatchResult.html" class="tsd-signature-type tsd-kind-interface">BlockedPhoneNumberBatchResult</a><span class="tsd-signature-symbol">&gt;</span></h4><p>The identifiers of the blocks that succeeded, one per distinct number
+in each request, and of those that failed.</p>
+
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If <code>phoneNumberId</code> does not name one of the caller's phone numbers.</p>
+</div>
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-1">Throws<a href="#throws-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the phone number named by <code>phoneNumberId</code> is not
+<a href="../enums/PhoneNumberState.html#provisioning" class="tsd-kind-enum-member">PhoneNumberState.Provisioning</a>, <a href="../enums/PhoneNumberState.html#active" class="tsd-kind-enum-member">PhoneNumberState.Active</a> or <a href="../enums/PhoneNumberState.html#suspended" class="tsd-kind-enum-member">PhoneNumberState.Suspended</a>.</p>
+</div>
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-2">Throws<a href="#throws-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If a number is not a valid phone number or short code.</p>
+</div></div><aside class="tsd-sources">
+<p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#blockphonenumbers">blockPhoneNumbers</a></p>
+<ul>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:421</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="createsingletonkeysifabsent"><span>create<wbr/>Singleton<wbr/>Keys<wbr/>If<wbr/>Absent</span><a href="#createsingletonkeysifabsent" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -93,11 +140,11 @@ were removed), so import the user's key backup with <a href="../interfaces/SudoT
 
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the client doesn't enforce a singleton key pair.</p>
+<h4 class="tsd-anchor-link" id="throws-3">Throws<a href="#throws-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the client doesn't enforce a singleton key pair.</p>
 </div></div><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#createsingletonkeysifabsent">createSingletonKeysIfAbsent</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:383</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:468</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="deletephonemessages"><span>delete<wbr/>Phone<wbr/>Messages</span><a href="#deletephonemessages" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -120,7 +167,7 @@ than relying on the absence of an error.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#deletephonemessages">deletePhoneMessages</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:342</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:380</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="deprovisionphonenumber"><span>deprovision<wbr/>Phone<wbr/>Number</span><a href="#deprovisionphonenumber" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -145,7 +192,7 @@ from the device, so its messages can no longer be unsealed here. The singleton k
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#deprovisionphonenumber">deprovisionPhoneNumber</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:211</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:249</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="exportkeys"><span>export<wbr/>Keys</span><a href="#exportkeys" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -153,12 +200,14 @@ from the device, so its messages can no longer be unsealed here. The singleton k
 <div class="tsd-signature tsd-anchor-link" id="exportkeys-1"><span class="tsd-kind-call-signature">exportKeys</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">ArrayBuffer</span><span class="tsd-signature-symbol">&gt;</span><a href="#exportkeys-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Export the cryptographic keys to a key archive.</p>
+<p>The archive holds the private keys of the phone numbers and the user's symmetric key that seals blocked
+numbers.</p>
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">ArrayBuffer</span><span class="tsd-signature-symbol">&gt;</span></h4><p>Key archive data, to be imported with <a href="../interfaces/SudoTelephonyClient.html#importkeys" class="tsd-kind-method">SudoTelephonyClient.importKeys</a>.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#exportkeys">exportKeys</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:395</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:480</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="getconfigurationdata"><span>get<wbr/>Configuration<wbr/>Data</span><a href="#getconfigurationdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -171,10 +220,15 @@ number must belong to a Sudo, and use the limits to size searches, pages and mes
 hard-coding them.</p>
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/ConfigurationData.html" class="tsd-signature-type tsd-kind-interface">ConfigurationData</a><span class="tsd-signature-symbol">&gt;</span></h4><p>The configuration data for the telephony service.</p>
-<aside class="tsd-sources">
+
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-4">Throws<a href="#throws-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the service returns a block, unblock, delete or update limit that is not a
+positive integer.</p>
+</div></div><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#getconfigurationdata">getConfigurationData</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:164</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:202</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="getphonemessage"><span>get<wbr/>Phone<wbr/>Message</span><a href="#getphonemessage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -197,7 +251,7 @@ cannot be found.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#getphonemessage">getPhoneMessage</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:292</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:330</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="getphonenumber"><span>get<wbr/>Phone<wbr/>Number</span><a href="#getphonenumber" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -220,7 +274,7 @@ be found.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#getphonenumber">getPhoneNumber</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:232</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:270</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="getsupportedcountries"><span>get<wbr/>Supported<wbr/>Countries</span><a href="#getsupportedcountries" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -236,7 +290,7 @@ phone numbers.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#getsupportedcountries">getSupportedCountries</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:158</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:196</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="importkeys"><span>import<wbr/>Keys</span><a href="#importkeys" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -246,7 +300,9 @@ phone numbers.</p>
 <div class="tsd-comment tsd-typography"><p>Imports cryptographic keys from a key archive.</p>
 <p>The device's existing keys are replaced. If the import fails, they are restored.
 Keys exported under another namespace, for example by another platform's SDK, are
-stored under this client's namespace.</p>
+stored under this client's namespace. This includes the user's symmetric key that seals
+blocked numbers, so <a href="../interfaces/SudoTelephonyClient.html#listblockedphonenumbers" class="tsd-kind-method">SudoTelephonyClient.listBlockedPhoneNumbers</a> can unseal blocks
+made on the exporting device.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -258,19 +314,51 @@ stored under this client's namespace.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws-1">Throws<a href="#throws-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the archive is empty.</p>
+<h4 class="tsd-anchor-link" id="throws-5">Throws<a href="#throws-5" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the archive is empty.</p>
 </div>
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws-2">Throws<a href="#throws-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the archive holds no keys that could be
+<h4 class="tsd-anchor-link" id="throws-6">Throws<a href="#throws-6" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the archive holds no keys that could be
 imported.</p>
 </div>
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws-3">Throws<a href="#throws-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the archive holds keys from more than one
+<h4 class="tsd-anchor-link" id="throws-7">Throws<a href="#throws-7" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the archive holds keys from more than one
 namespace.</p>
 </div></div><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#importkeys">importKeys</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:401</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:486</li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="listblockedphonenumbers"><span>list<wbr/>Blocked<wbr/>Phone<wbr/>Numbers</span><a href="#listblockedphonenumbers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="listblockedphonenumbers-1"><span class="tsd-kind-call-signature">listBlockedPhoneNumbers</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">input</span><span class="tsd-signature-symbol">?:</span> <a href="../interfaces/ListBlockedPhoneNumbersInput.html" class="tsd-signature-type tsd-kind-interface">ListBlockedPhoneNumbersInput</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/ListBlockedPhoneNumbersResult.html" class="tsd-signature-type tsd-kind-type-alias">ListBlockedPhoneNumbersResult</a><span class="tsd-signature-symbol">&gt;</span><a href="#listblockedphonenumbers-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Get a list of the caller's blocked phone numbers, oldest first, with the blocked numbers made readable.</p>
+<p>Lists every block of the caller, or only the blocks of one phone number when
+<a href="../interfaces/ListBlockedPhoneNumbersInput.html#phonenumberid" class="tsd-kind-property">ListBlockedPhoneNumbersInput.phoneNumberId</a> is set.</p>
+<p>A block whose number cannot be unsealed, for example after <a href="../interfaces/SudoTelephonyClient.html#reset" class="tsd-kind-method">SudoTelephonyClient.reset</a> or on a device
+that has not imported the user's symmetric key, does not fail the page. The result is then a partial result
+that returns the block in <code>failed</code> without its number, alongside an <a href="UnsealingFailedError.html" class="tsd-kind-class">UnsealingFailedError</a> explaining
+why. Such a block can still be removed by its id with <a href="../interfaces/SudoTelephonyClient.html#unblockphonenumbers" class="tsd-kind-method">SudoTelephonyClient.unblockPhoneNumbers</a>.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">input</span>: <a href="../interfaces/ListBlockedPhoneNumbersInput.html" class="tsd-signature-type tsd-kind-interface">ListBlockedPhoneNumbersInput</a></span>
+<div class="tsd-comment tsd-typography"><p>Parameters used to retrieve a list of blocked phone numbers.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/ListBlockedPhoneNumbersResult.html" class="tsd-signature-type tsd-kind-type-alias">ListBlockedPhoneNumbersResult</a><span class="tsd-signature-symbol">&gt;</span></h4><p>List operation result.</p>
+
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-8">Throws<a href="#throws-8" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If <code>phoneNumberId</code> does not name one of the caller's phone numbers.</p>
+</div>
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-9">Throws<a href="#throws-9" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If <code>nextToken</code> was not issued by a previous call of this list.</p>
+</div></div><aside class="tsd-sources">
+<p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#listblockedphonenumbers">listBlockedPhoneNumbers</a></p>
+<ul>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:450</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="listphonemessagesforconversationid"><span>list<wbr/>Phone<wbr/>Messages<wbr/>For<wbr/>Conversation<wbr/>Id</span><a href="#listphonemessagesforconversationid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -296,7 +384,7 @@ a conversationId.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#listphonemessagesforconversationid">listPhoneMessagesForConversationId</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:323</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:361</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="listphonemessagesforphonenumberid"><span>list<wbr/>Phone<wbr/>Messages<wbr/>For<wbr/>Phone<wbr/>Number<wbr/>Id</span><a href="#listphonemessagesforphonenumberid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -321,7 +409,7 @@ a phoneNumberId.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#listphonemessagesforphonenumberid">listPhoneMessagesForPhoneNumberId</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:304</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:342</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="listphonenumbers"><span>list<wbr/>Phone<wbr/>Numbers</span><a href="#listphonenumbers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -342,7 +430,7 @@ fetch those by id with <a href="../interfaces/SudoTelephonyClient.html#getphonen
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#listphonenumbers">listPhoneNumbers</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:241</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:279</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="listphonenumbersforsudoid"><span>list<wbr/>Phone<wbr/>Numbers<wbr/>For<wbr/>Sudo<wbr/>Id</span><a href="#listphonenumbersforsudoid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -363,7 +451,7 @@ belongs to another user, reads as an empty page.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#listphonenumbersforsudoid">listPhoneNumbersForSudoId</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:253</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:291</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="provisionphonenumber"><span>provision<wbr/>Phone<wbr/>Number</span><a href="#provisionphonenumber" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -395,7 +483,7 @@ Check <a href="../interfaces/SudoTelephonyClient.html#getconfigurationdata" clas
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#provisionphonenumber">provisionPhoneNumber</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:190</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:228</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="reset"><span>reset</span><a href="#reset" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -403,11 +491,17 @@ Check <a href="../interfaces/SudoTelephonyClient.html#getconfigurationdata" clas
 <div class="tsd-signature tsd-anchor-link" id="reset-1"><span class="tsd-kind-call-signature">reset</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><a href="#reset-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Removes any cryptographic keys held on this device.</p>
+<p>This includes the user's symmetric key that seals blocked numbers. The blocks stay in force on the service,
+but <a href="../interfaces/SudoTelephonyClient.html#listblockedphonenumbers" class="tsd-kind-method">SudoTelephonyClient.listBlockedPhoneNumbers</a> returns them as failed items until the key is imported
+again with <a href="../interfaces/SudoTelephonyClient.html#importkeys" class="tsd-kind-method">SudoTelephonyClient.importKeys</a>. They can still be removed by id. A later
+<a href="../interfaces/SudoTelephonyClient.html#blockphonenumbers" class="tsd-kind-method">SudoTelephonyClient.blockPhoneNumbers</a> creates a new symmetric key. Blocking an already-blocked number
+again keeps its old sealed value, so to make such a block readable with the new key, unblock it first and then
+block it again.</p>
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#reset">reset</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:407</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:492</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="searchavailablephonenumbers"><span>search<wbr/>Available<wbr/>Phone<wbr/>Numbers</span><a href="#searchavailablephonenumbers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -429,7 +523,7 @@ provisioned.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#searchavailablephonenumbers">searchAvailablePhoneNumbers</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:175</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:213</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="subscribetophonemessages"><span>subscribe<wbr/>To<wbr/>Phone<wbr/>Messages</span><a href="#subscribetophonemessages" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -455,7 +549,7 @@ occurs.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#subscribetophonemessages">subscribeToPhoneMessages</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:361</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:399</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="subscribetophonenumbers"><span>subscribe<wbr/>To<wbr/>Phone<wbr/>Numbers</span><a href="#subscribetophonenumbers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -482,7 +576,30 @@ occurs.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#subscribetophonenumbers">subscribeToPhoneNumbers</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:270</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:308</li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="unblockphonenumbers"><span>unblock<wbr/>Phone<wbr/>Numbers</span><a href="#unblockphonenumbers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="unblockphonenumbers-1"><span class="tsd-kind-call-signature">unblockPhoneNumbers</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">input</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/UnblockPhoneNumbersInput.html" class="tsd-signature-type tsd-kind-interface">UnblockPhoneNumbersInput</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/BlockedPhoneNumberBatchResult.html" class="tsd-signature-type tsd-kind-interface">BlockedPhoneNumberBatchResult</a><span class="tsd-signature-symbol">&gt;</span><a href="#unblockphonenumbers-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Remove the blocks identified by the list of ids.</p>
+<p>An id that has no block is reported in <a href="../interfaces/BlockedPhoneNumberBatchResult.html#succeededids" class="tsd-kind-property">BlockedPhoneNumberBatchResult.succeededIds</a>, so the call is safe
+to repeat. A block of another user is reported in <a href="../interfaces/BlockedPhoneNumberBatchResult.html#failedids" class="tsd-kind-property">BlockedPhoneNumberBatchResult.failedIds</a>. A list
+longer than <a href="../interfaces/ConfigurationData.html#unblockphonenumberslimit" class="tsd-kind-property">ConfigurationData.unblockPhoneNumbersLimit</a> is sent as several requests, one after another.
+If a later request fails, the error is thrown and the earlier requests stay applied; repeat the call to finish.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">input</span>: <a href="../interfaces/UnblockPhoneNumbersInput.html" class="tsd-signature-type tsd-kind-interface">UnblockPhoneNumbersInput</a></span>
+<div class="tsd-comment tsd-typography"><p>Parameters used to unblock a list of blocks.</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/BlockedPhoneNumberBatchResult.html" class="tsd-signature-type tsd-kind-interface">BlockedPhoneNumberBatchResult</a><span class="tsd-signature-symbol">&gt;</span></h4><p>The identifiers of the blocks that succeeded and failed to be removed.</p>
+<aside class="tsd-sources">
+<p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#unblockphonenumbers">unblockPhoneNumbers</a></p>
+<ul>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:439</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="unsubscribefromphonemessages"><span>unsubscribe<wbr/>From<wbr/>Phone<wbr/>Messages</span><a href="#unsubscribefromphonemessages" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -500,7 +617,7 @@ occurs.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#unsubscribefromphonemessages">unsubscribeFromPhoneMessages</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:373</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:411</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="unsubscribefromphonenumbers"><span>unsubscribe<wbr/>From<wbr/>Phone<wbr/>Numbers</span><a href="#unsubscribefromphonenumbers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -518,7 +635,7 @@ occurs.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#unsubscribefromphonenumbers">unsubscribeFromPhoneNumbers</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:282</li></ul></aside></div></li></ul></section>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:320</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="updatephonemessages"><span>update<wbr/>Phone<wbr/>Messages</span><a href="#updatephonemessages" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -539,7 +656,7 @@ batch can partially succeed, in the same way as <a href="../interfaces/SudoTelep
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/SudoTelephonyClient.html">SudoTelephonyClient</a>.<a href="../interfaces/SudoTelephonyClient.html#updatephonemessages">updatePhoneMessages</a></p>
 <ul>
-<li>Defined in src/public/defaultSudoTelephonyClient.ts:350</li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in src/public/defaultSudoTelephonyClient.ts:388</li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -558,7 +675,7 @@ batch can partially succeed, in the same way as <a href="../interfaces/SudoTelep
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Constructors</summary>
 <div><a href="#constructor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
-<div><a href="#createsingletonkeysifabsent"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Singleton<wbr/>Keys<wbr/>If<wbr/>Absent</span></a><a href="#deletephonemessages"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>delete<wbr/>Phone<wbr/>Messages</span></a><a href="#deprovisionphonenumber"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>deprovision<wbr/>Phone<wbr/>Number</span></a><a href="#exportkeys"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>export<wbr/>Keys</span></a><a href="#getconfigurationdata"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Configuration<wbr/>Data</span></a><a href="#getphonemessage"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Phone<wbr/>Message</span></a><a href="#getphonenumber"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Phone<wbr/>Number</span></a><a href="#getsupportedcountries"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Supported<wbr/>Countries</span></a><a href="#importkeys"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>import<wbr/>Keys</span></a><a href="#listphonemessagesforconversationid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Messages<wbr/>For<wbr/>Conversation<wbr/>Id</span></a><a href="#listphonemessagesforphonenumberid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Messages<wbr/>For<wbr/>Phone<wbr/>Number<wbr/>Id</span></a><a href="#listphonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Numbers</span></a><a href="#listphonenumbersforsudoid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Numbers<wbr/>For<wbr/>Sudo<wbr/>Id</span></a><a href="#provisionphonenumber"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>provision<wbr/>Phone<wbr/>Number</span></a><a href="#reset"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>reset</span></a><a href="#searchavailablephonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>search<wbr/>Available<wbr/>Phone<wbr/>Numbers</span></a><a href="#subscribetophonemessages"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>subscribe<wbr/>To<wbr/>Phone<wbr/>Messages</span></a><a href="#subscribetophonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>subscribe<wbr/>To<wbr/>Phone<wbr/>Numbers</span></a><a href="#unsubscribefromphonemessages"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>unsubscribe<wbr/>From<wbr/>Phone<wbr/>Messages</span></a><a href="#unsubscribefromphonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>unsubscribe<wbr/>From<wbr/>Phone<wbr/>Numbers</span></a><a href="#updatephonemessages"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>update<wbr/>Phone<wbr/>Messages</span></a></div></details></div></details></div>
+<div><a href="#blockphonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>block<wbr/>Phone<wbr/>Numbers</span></a><a href="#createsingletonkeysifabsent"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Singleton<wbr/>Keys<wbr/>If<wbr/>Absent</span></a><a href="#deletephonemessages"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>delete<wbr/>Phone<wbr/>Messages</span></a><a href="#deprovisionphonenumber"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>deprovision<wbr/>Phone<wbr/>Number</span></a><a href="#exportkeys"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>export<wbr/>Keys</span></a><a href="#getconfigurationdata"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Configuration<wbr/>Data</span></a><a href="#getphonemessage"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Phone<wbr/>Message</span></a><a href="#getphonenumber"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Phone<wbr/>Number</span></a><a href="#getsupportedcountries"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Supported<wbr/>Countries</span></a><a href="#importkeys"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>import<wbr/>Keys</span></a><a href="#listblockedphonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Blocked<wbr/>Phone<wbr/>Numbers</span></a><a href="#listphonemessagesforconversationid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Messages<wbr/>For<wbr/>Conversation<wbr/>Id</span></a><a href="#listphonemessagesforphonenumberid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Messages<wbr/>For<wbr/>Phone<wbr/>Number<wbr/>Id</span></a><a href="#listphonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Numbers</span></a><a href="#listphonenumbersforsudoid"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Phone<wbr/>Numbers<wbr/>For<wbr/>Sudo<wbr/>Id</span></a><a href="#provisionphonenumber"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>provision<wbr/>Phone<wbr/>Number</span></a><a href="#reset"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>reset</span></a><a href="#searchavailablephonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>search<wbr/>Available<wbr/>Phone<wbr/>Numbers</span></a><a href="#subscribetophonemessages"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>subscribe<wbr/>To<wbr/>Phone<wbr/>Messages</span></a><a href="#subscribetophonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>subscribe<wbr/>To<wbr/>Phone<wbr/>Numbers</span></a><a href="#unblockphonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>unblock<wbr/>Phone<wbr/>Numbers</span></a><a href="#unsubscribefromphonemessages"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>unsubscribe<wbr/>From<wbr/>Phone<wbr/>Messages</span></a><a href="#unsubscribefromphonenumbers"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>unsubscribe<wbr/>From<wbr/>Phone<wbr/>Numbers</span></a><a href="#updatephonemessages"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>update<wbr/>Phone<wbr/>Messages</span></a></div></details></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="../modules.html">@sudoplatform/sudo-telephony</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">

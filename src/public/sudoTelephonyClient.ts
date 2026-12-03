@@ -4,21 +4,30 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ListOutput, SudoCryptoProvider } from '@sudoplatform/sudo-common'
+import {
+  EncryptionAlgorithm,
+  ListOutput,
+  SudoCryptoProvider,
+} from '@sudoplatform/sudo-common'
 import { SudoUserClient } from '@sudoplatform/sudo-user'
 import {
+  BlockPhoneNumbersInput,
   DeletePhoneMessagesInput,
+  ListBlockedPhoneNumbersInput,
   ListPhoneMessagesForConversationIdInput,
   ListPhoneMessagesForPhoneNumberIdInput,
   ListPhoneNumbersForSudoIdInput,
   ListPhoneNumbersInput,
   ProvisionPhoneNumberInput,
   SearchAvailablePhoneNumbersInput,
+  UnblockPhoneNumbersInput,
   UpdatePhoneMessagesInput,
 } from './inputs'
 import {
+  BlockedPhoneNumberBatchResult,
   ConfigurationData,
   CreateSingletonKeysIfAbsentResult,
+  ListBlockedPhoneNumbersResult,
   ListPhoneMessagesResult,
   PhoneMessage,
   PhoneMessageBatchResult,
@@ -61,6 +70,8 @@ export interface SudoTelephonyClient {
    * hard-coding them.
    *
    * @returns {ConfigurationData} The configuration data for the telephony service.
+   * @throws {FatalError} If the service returns a block, unblock, delete or update limit that is not a
+   *  positive integer.
    */
   getConfigurationData(): Promise<ConfigurationData>
 
@@ -239,6 +250,72 @@ export interface SudoTelephonyClient {
   ): Promise<PhoneMessageBatchResult>
 
   /**
+   * Block numbers from reaching the caller's phone numbers.
+   *
+   * A block covers all inbound communication from the number. The service drops a message
+   * from a blocked number without a notification or event. By default a block applies to every phone number of
+   * the caller, including numbers provisioned later; set {@link BlockPhoneNumbersInput.phoneNumberId} to limit it
+   * to one number. Messages received before the block are kept, and sending to a blocked number is not affected.
+   *
+   * Blocking a number that is already blocked in the same scope succeeds with the same ID, so the call is safe to
+   * repeat. The existing block keeps its original sealed number. If that number was sealed with a key this device
+   * does not hold, for example after {@link SudoTelephonyClient.reset}, blocking it again does not make it readable;
+   * unblock it with {@link SudoTelephonyClient.unblockPhoneNumbers} and then block it again. A list longer than {@link ConfigurationData.blockPhoneNumbersLimit} is sent as several requests, one
+   * after another. If a later request fails, the error is thrown and the earlier requests stay applied; repeat the
+   * call to finish.
+   *
+   * Each number is sealed with the user's symmetric key so that {@link SudoTelephonyClient.listBlockedPhoneNumbers}
+   * can show it. The first block on a device that has no symmetric key creates one, which changes the device's key
+   * material, so back the keys up again with {@link SudoTelephonyClient.exportKeys}.
+   *
+   * @param {BlockPhoneNumbersInput} input Parameters used to block a list of numbers.
+   * @returns {BlockedPhoneNumberBatchResult} The identifiers of the blocks that succeeded, one per distinct number
+   *  in each request, and of those that failed.
+   * @throws {PhoneNumberNotFoundError} If `phoneNumberId` does not name one of the caller's phone numbers.
+   * @throws {InvalidPhoneNumberStateError} If the phone number named by `phoneNumberId` is not
+   *  {@link PhoneNumberState.Provisioning}, {@link PhoneNumberState.Active} or {@link PhoneNumberState.Suspended}.
+   * @throws {InvalidArgumentError} If a number is not a valid phone number or short code.
+   */
+  blockPhoneNumbers(
+    input: BlockPhoneNumbersInput,
+  ): Promise<BlockedPhoneNumberBatchResult>
+
+  /**
+   * Remove the blocks identified by the list of ids.
+   *
+   * An id that has no block is reported in {@link BlockedPhoneNumberBatchResult.succeededIds}, so the call is safe
+   * to repeat. A block of another user is reported in {@link BlockedPhoneNumberBatchResult.failedIds}. A list
+   * longer than {@link ConfigurationData.unblockPhoneNumbersLimit} is sent as several requests, one after another.
+   * If a later request fails, the error is thrown and the earlier requests stay applied; repeat the call to finish.
+   *
+   * @param {UnblockPhoneNumbersInput} input Parameters used to unblock a list of blocks.
+   * @returns {BlockedPhoneNumberBatchResult} The identifiers of the blocks that succeeded and failed to be removed.
+   */
+  unblockPhoneNumbers(
+    input: UnblockPhoneNumbersInput,
+  ): Promise<BlockedPhoneNumberBatchResult>
+
+  /**
+   * Get a list of the caller's blocked phone numbers, oldest first, with the blocked numbers made readable.
+   *
+   * Lists every block of the caller, or only the blocks of one phone number when
+   * {@link ListBlockedPhoneNumbersInput.phoneNumberId} is set.
+   *
+   * A block whose number cannot be unsealed, for example after {@link SudoTelephonyClient.reset} or on a device
+   * that has not imported the user's symmetric key, does not fail the page. The result is then a partial result
+   * that returns the block in `failed` without its number, alongside an {@link UnsealingFailedError} explaining
+   * why. Such a block can still be removed by its id with {@link SudoTelephonyClient.unblockPhoneNumbers}.
+   *
+   * @param {ListBlockedPhoneNumbersInput} input Parameters used to retrieve a list of blocked phone numbers.
+   * @returns {ListBlockedPhoneNumbersResult} List operation result.
+   * @throws {PhoneNumberNotFoundError} If `phoneNumberId` does not name one of the caller's phone numbers.
+   * @throws {InvalidArgumentError} If `nextToken` was not issued by a previous call of this list.
+   */
+  listBlockedPhoneNumbers(
+    input?: ListBlockedPhoneNumbersInput,
+  ): Promise<ListBlockedPhoneNumbersResult>
+
+  /**
    * Subscribe to phone number events.
    *
    * This is how a caller learns that a number being provisioned became {@link PhoneNumberState.Active} or
@@ -311,6 +388,9 @@ export interface SudoTelephonyClient {
   /**
    * Export the cryptographic keys to a key archive.
    *
+   * The archive holds the private keys of the phone numbers and the user's symmetric key that seals blocked
+   * numbers.
+   *
    * @returns Key archive data, to be imported with {@link SudoTelephonyClient.importKeys}.
    */
   exportKeys(): Promise<ArrayBuffer>
@@ -320,7 +400,9 @@ export interface SudoTelephonyClient {
    *
    * The device's existing keys are replaced. If the import fails, they are restored.
    * Keys exported under another namespace, for example by another platform's SDK, are
-   * stored under this client's namespace.
+   * stored under this client's namespace. This includes the user's symmetric key that seals
+   * blocked numbers, so {@link SudoTelephonyClient.listBlockedPhoneNumbers} can unseal blocks
+   * made on the exporting device.
    *
    * @param archiveData Key archive data to import the keys from, as returned by
    *  {@link SudoTelephonyClient.exportKeys} on any platform.
@@ -334,6 +416,13 @@ export interface SudoTelephonyClient {
 
   /**
    * Removes any cryptographic keys held on this device.
+   *
+   * This includes the user's symmetric key that seals blocked numbers. The blocks stay in force on the service,
+   * but {@link SudoTelephonyClient.listBlockedPhoneNumbers} returns them as failed items until the key is imported
+   * again with {@link SudoTelephonyClient.importKeys}. They can still be removed by id. A later
+   * {@link SudoTelephonyClient.blockPhoneNumbers} creates a new symmetric key. Blocking an already-blocked number
+   * again keeps its old sealed value, so to make such a block readable with the new key, unblock it first and then
+   * block it again.
    */
   reset(): Promise<void>
 }
@@ -357,6 +446,18 @@ export type SudoTelephonyClientConfig = {
    * the number is deprovisioned or the service refuses to provision it.
    */
   enforceSingletonKeyPair?: boolean
+
+  /**
+   * Symmetric algorithm the user's symmetric key seals values with, such as the numbers
+   * passed to {@link SudoTelephonyClient.blockPhoneNumbers}. Default is
+   * `EncryptionAlgorithm.AesGcmNoPadding`. `EncryptionAlgorithm.AesCbcPkcs7Padding` is also
+   * supported. Each value is sealed with a new random IV.
+   *
+   * The algorithm is recorded on each sealed value, and values are unsealed with the
+   * algorithm recorded on them. Changing this setting therefore only affects values sealed
+   * afterwards.
+   */
+  symmetricSealingAlgorithm?: EncryptionAlgorithm
 }
 
 /**

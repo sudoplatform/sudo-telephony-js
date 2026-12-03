@@ -21,6 +21,8 @@ export class ConfigurationDataTransformer {
       listMaxLimit: data.listMaxLimit,
       deletePhoneMessagesLimit: data.deletePhoneMessagesLimit,
       updatePhoneMessagesLimit: data.updatePhoneMessagesLimit,
+      blockPhoneNumbersLimit: data.blockPhoneNumbersLimit,
+      unblockPhoneNumbersLimit: data.unblockPhoneNumbersLimit,
     }
   }
 
@@ -34,6 +36,8 @@ export class ConfigurationDataTransformer {
       listMaxLimit: entity.listMaxLimit,
       deletePhoneMessagesLimit: entity.deletePhoneMessagesLimit,
       updatePhoneMessagesLimit: entity.updatePhoneMessagesLimit,
+      blockPhoneNumbersLimit: entity.blockPhoneNumbersLimit,
+      unblockPhoneNumbersLimit: entity.unblockPhoneNumbersLimit,
     }
   }
 }

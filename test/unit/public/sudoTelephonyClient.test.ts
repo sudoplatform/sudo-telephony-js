@@ -5,6 +5,7 @@
  */
 
 import {
+  EncryptionAlgorithm,
   ListOperationResultStatus,
   SudoKeyManager,
 } from '@sudoplatform/sudo-common'
@@ -20,12 +21,17 @@ import {
   verify,
   when,
 } from 'ts-mockito'
+import { DefaultBlockedPhoneNumberSealer } from '../../../src/private/data/blocked-phone-number/defaultBlockedPhoneNumberSealer'
+import { DefaultBlockedPhoneNumberService } from '../../../src/private/data/blocked-phone-number/defaultBlockedPhoneNumberService'
 import { ApiClient } from '../../../src/private/data/common/apiClient'
 import { PrivateSudoTelephonyClientOptions } from '../../../src/private/data/common/privateSudoTelephonyClientOptions'
 import { DefaultConfigurationDataService } from '../../../src/private/data/configuration/defaultConfigurationDataService'
 import { DefaultCountryService } from '../../../src/private/data/country/defaultCountryService'
 import { DefaultPhoneNumberSearchService } from '../../../src/private/data/phone-number-search/defaultPhoneNumberSearchService'
 import { DefaultPhoneNumberService } from '../../../src/private/data/phone-number/defaultPhoneNumberService'
+import { BlockPhoneNumbersUseCase } from '../../../src/private/domain/use-cases/blocked-phone-number/blockPhoneNumbersUseCase'
+import { ListBlockedPhoneNumbersUseCase } from '../../../src/private/domain/use-cases/blocked-phone-number/listBlockedPhoneNumbersUseCase'
+import { UnblockPhoneNumbersUseCase } from '../../../src/private/domain/use-cases/blocked-phone-number/unblockPhoneNumbersUseCase'
 import { GetPhoneMessageUseCase } from '../../../src/private/domain/use-cases/phone-message/getPhoneMessageUseCase'
 import { ListPhoneMessagesForPhoneNumberIdUseCase } from '../../../src/private/domain/use-cases/phone-message/listPhoneMessagesForPhoneNumberIdUseCase'
 import { ListPhoneMessagesForConversationIdUseCase } from '../../../src/private/domain/use-cases/phone-message/listPhoneMessagesForConversationIdUseCase'
@@ -102,6 +108,12 @@ vi.mock(
   '../../../src/private/data/phone-number-search/defaultPhoneNumberSearchService',
 )
 vi.mock('../../../src/private/data/phone-number/defaultPhoneNumberService')
+vi.mock(
+  '../../../src/private/data/blocked-phone-number/defaultBlockedPhoneNumberService',
+)
+vi.mock(
+  '../../../src/private/data/blocked-phone-number/defaultBlockedPhoneNumberSealer',
+)
 
 // MARK: Use case mocks
 
@@ -134,6 +146,15 @@ vi.mock(
 )
 vi.mock(
   '../../../src/private/domain/use-cases/phone-number/unsubscribeFromPhoneNumbersUseCase',
+)
+vi.mock(
+  '../../../src/private/domain/use-cases/blocked-phone-number/blockPhoneNumbersUseCase',
+)
+vi.mock(
+  '../../../src/private/domain/use-cases/blocked-phone-number/unblockPhoneNumbersUseCase',
+)
+vi.mock(
+  '../../../src/private/domain/use-cases/blocked-phone-number/listBlockedPhoneNumbersUseCase',
 )
 
 describe('SudoTelephonyClient Test Suite', () => {
@@ -173,6 +194,10 @@ describe('SudoTelephonyClient Test Suite', () => {
   const mockResetUseCase = mock<ResetUseCase>()
   const mockCreateSingletonKeysIfAbsentUseCase =
     mock<CreateSingletonKeysIfAbsentUseCase>()
+  const mockBlockPhoneNumbersUseCase = mock<BlockPhoneNumbersUseCase>()
+  const mockUnblockPhoneNumbersUseCase = mock<UnblockPhoneNumbersUseCase>()
+  const mockListBlockedPhoneNumbersUseCase =
+    mock<ListBlockedPhoneNumbersUseCase>()
 
   const useCaseMocks: [unknown, object][] = [
     [GetPhoneMessageUseCase, mockGetPhoneMessageUseCase],
@@ -214,6 +239,9 @@ describe('SudoTelephonyClient Test Suite', () => {
       UnsubscribeFromPhoneNumbersUseCase,
       mockUnsubscribeFromPhoneNumbersUseCase,
     ],
+    [BlockPhoneNumbersUseCase, mockBlockPhoneNumbersUseCase],
+    [UnblockPhoneNumbersUseCase, mockUnblockPhoneNumbersUseCase],
+    [ListBlockedPhoneNumbersUseCase, mockListBlockedPhoneNumbersUseCase],
   ]
 
   let instanceUnderTest: DefaultSudoTelephonyClient
@@ -236,6 +264,8 @@ describe('SudoTelephonyClient Test Suite', () => {
     vi.mocked(DefaultPhoneNumberSearchService).mockClear()
     vi.mocked(DefaultPhoneNumberService).mockClear()
     vi.mocked(DefaultPhoneMessageService).mockClear()
+    vi.mocked(DefaultBlockedPhoneNumberService).mockClear()
+    vi.mocked(DefaultBlockedPhoneNumberSealer).mockClear()
 
     apiClient = instance(mockApiClient)
     const options: PrivateSudoTelephonyClientOptions = {
@@ -257,6 +287,7 @@ describe('SudoTelephonyClient Test Suite', () => {
       DefaultPhoneNumberSearchService,
       DefaultPhoneNumberService,
       DefaultPhoneMessageService,
+      DefaultBlockedPhoneNumberService,
     ]) {
       expect(vi.mocked(service).mock.calls[0][0]).toBe(apiClient)
     }
@@ -474,6 +505,51 @@ describe('SudoTelephonyClient Test Suite', () => {
       'rejects the keyNamespace %j',
       (keyNamespace) => {
         expect(() => newClientWith({ keyNamespace })).toThrow(
+          InvalidArgumentError,
+        )
+      },
+    )
+  })
+
+  describe('symmetricSealingAlgorithm', () => {
+    const newClient = (symmetricSealingAlgorithm?: EncryptionAlgorithm) =>
+      new DefaultSudoTelephonyClient({
+        sudoUserClient: instance(mockUserClient),
+        sudoKeyManager: instance(mockKeyManager),
+        apiClient,
+        sudoTelephonyClientConfig:
+          symmetricSealingAlgorithm === undefined
+            ? undefined
+            : { symmetricSealingAlgorithm },
+      } as PrivateSudoTelephonyClientOptions)
+
+    beforeEach(() => {
+      vi.mocked(DefaultBlockedPhoneNumberSealer).mockClear()
+    })
+
+    it('defaults the blocked phone number sealer to AES-GCM', () => {
+      newClient()
+
+      expect(vi.mocked(DefaultBlockedPhoneNumberSealer).mock.calls[0][1]).toBe(
+        EncryptionAlgorithm.AesGcmNoPadding,
+      )
+    })
+
+    it.each([
+      EncryptionAlgorithm.AesGcmNoPadding,
+      EncryptionAlgorithm.AesCbcPkcs7Padding,
+    ])('passes %s to the blocked phone number sealer', (algorithm) => {
+      newClient(algorithm)
+
+      expect(vi.mocked(DefaultBlockedPhoneNumberSealer).mock.calls[0][1]).toBe(
+        algorithm,
+      )
+    })
+
+    it.each([EncryptionAlgorithm.RsaOaepSha1, 'AES/CTR/NoPadding'])(
+      'rejects %s',
+      (algorithm) => {
+        expect(() => newClient(algorithm as EncryptionAlgorithm)).toThrow(
           InvalidArgumentError,
         )
       },
@@ -794,6 +870,132 @@ describe('SudoTelephonyClient Test Suite', () => {
       instanceUnderTest.unsubscribeFromPhoneMessages('sub')
 
       verify(mockUnsubscribeFromPhoneMessagesUseCase.execute('sub')).once()
+    })
+  })
+
+  // MARK: Blocked phone numbers
+
+  describe('blockPhoneNumbers', () => {
+    it('passes the numbers and scope and returns the batch result', async () => {
+      const batch = { succeededIds: ['a'], failedIds: ['b'] }
+      when(mockBlockPhoneNumbersUseCase.execute(anything())).thenResolve(batch)
+
+      await expect(
+        instanceUnderTest.blockPhoneNumbers({
+          phoneNumbers: ['+14155550100', '+14155550101'],
+          phoneNumberId: 'testPhoneNumberId',
+        }),
+      ).resolves.toStrictEqual(batch)
+      const [args] = capture(mockBlockPhoneNumbersUseCase.execute).first()
+      expect(args).toStrictEqual({
+        phoneNumbers: ['+14155550100', '+14155550101'],
+        phoneNumberId: 'testPhoneNumberId',
+      })
+    })
+
+    it('creates the use case with the blocked phone number service, sealer and configuration service', async () => {
+      when(mockBlockPhoneNumbersUseCase.execute(anything())).thenResolve({
+        succeededIds: [],
+        failedIds: [],
+      })
+
+      await instanceUnderTest.blockPhoneNumbers({ phoneNumbers: [] })
+
+      const [service, sealer, configurationDataService] = vi.mocked(
+        BlockPhoneNumbersUseCase,
+      ).mock.calls[0]
+      expect(service).toBe(
+        vi.mocked(DefaultBlockedPhoneNumberService).mock.instances[0],
+      )
+      expect(sealer).toBe(
+        vi.mocked(DefaultBlockedPhoneNumberSealer).mock.instances[0],
+      )
+      expect(configurationDataService).toBe(
+        vi.mocked(DefaultConfigurationDataService).mock.instances[0],
+      )
+    })
+  })
+
+  describe('unblockPhoneNumbers', () => {
+    it('passes the ids and returns the batch result', async () => {
+      const batch = { succeededIds: ['a'], failedIds: ['b'] }
+      when(mockUnblockPhoneNumbersUseCase.execute(anything())).thenResolve(
+        batch,
+      )
+
+      await expect(
+        instanceUnderTest.unblockPhoneNumbers({ ids: ['a', 'b'] }),
+      ).resolves.toStrictEqual(batch)
+      const [args] = capture(mockUnblockPhoneNumbersUseCase.execute).first()
+      expect(args).toStrictEqual(['a', 'b'])
+    })
+  })
+
+  describe('listBlockedPhoneNumbers', () => {
+    it('returns a success result when every blocked number was unsealed', async () => {
+      when(mockListBlockedPhoneNumbersUseCase.execute(anything())).thenResolve({
+        blockedPhoneNumbers: [
+          EntityDataFactory.blockedPhoneNumber,
+          EntityDataFactory.blockedPhoneNumberForPhoneNumber,
+        ],
+        failed: [],
+        nextToken: 'next',
+      })
+
+      await expect(
+        instanceUnderTest.listBlockedPhoneNumbers({
+          phoneNumberId: 'testPhoneNumberId',
+          limit: 2,
+          nextToken: 'token',
+        }),
+      ).resolves.toStrictEqual({
+        status: ListOperationResultStatus.Success,
+        items: [
+          APIDataFactory.blockedPhoneNumber,
+          APIDataFactory.blockedPhoneNumberForPhoneNumber,
+        ],
+        nextToken: 'next',
+      })
+      const [args] = capture(mockListBlockedPhoneNumbersUseCase.execute).first()
+      expect(args).toStrictEqual({
+        phoneNumberId: 'testPhoneNumberId',
+        limit: 2,
+        nextToken: 'token',
+      })
+    })
+
+    it('returns a partial result when a blocked number could not be unsealed', async () => {
+      const cause = new UnsealingFailedError('failed')
+      when(mockListBlockedPhoneNumbersUseCase.execute(anything())).thenResolve({
+        blockedPhoneNumbers: [EntityDataFactory.blockedPhoneNumber],
+        failed: [
+          {
+            item: EntityDataFactory.partialBlockedPhoneNumberForPhoneNumber,
+            cause,
+          },
+        ],
+        nextToken: undefined,
+      })
+
+      await expect(
+        instanceUnderTest.listBlockedPhoneNumbers(),
+      ).resolves.toStrictEqual({
+        status: ListOperationResultStatus.Partial,
+        items: [APIDataFactory.blockedPhoneNumber],
+        failed: [
+          {
+            item: APIDataFactory.partialBlockedPhoneNumberForPhoneNumber,
+            cause,
+          },
+        ],
+        nextToken: undefined,
+      })
+      const [args] = capture(mockListBlockedPhoneNumbersUseCase.execute).first()
+      expect(args).toStrictEqual({
+        phoneNumberId: undefined,
+        limit: undefined,
+        nextToken: undefined,
+      })
     })
   })
 

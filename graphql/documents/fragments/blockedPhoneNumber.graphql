@@ -1,0 +1,18 @@
+fragment BlockedPhoneNumber on BlockedPhoneNumber {
+  id
+  owner
+  owners {
+    id
+    issuer
+  }
+  phoneNumberId
+  sealedValue {
+    algorithm
+    keyId
+    plainTextType
+    base64EncodedSealedData
+  }
+  version
+  createdAtEpochMs
+  updatedAtEpochMs
+}

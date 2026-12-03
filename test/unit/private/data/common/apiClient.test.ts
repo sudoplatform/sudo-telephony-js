@@ -15,12 +15,14 @@ import { GraphQLClient } from '@sudoplatform/sudo-user'
 import { anything, capture, instance, mock, reset, when } from 'ts-mockito'
 import Observable from 'zen-observable'
 import {
+  BlockPhoneNumbersDocument,
   DeletePhoneMessagesDocument,
   DeprovisionPhoneNumberDocument,
   GetPhoneMessageDocument,
   GetPhoneNumberDocument,
   GetSupportedCountriesForTelephonyDocument,
   GetTelephonyConfigDocument,
+  ListBlockedPhoneNumbersDocument,
   ListPhoneMessagesForConversationIdDocument,
   ListPhoneMessagesForPhoneNumberIdDocument,
   ListPhoneNumbersDocument,
@@ -29,6 +31,7 @@ import {
   OnPhoneNumberUpdateDocument,
   ProvisionPhoneNumberDocument,
   SearchAvailablePhoneNumbersDocument,
+  UnblockPhoneNumbersDocument,
   UpdatePhoneMessagesDocument,
 } from '../../../../../src/gen/graphqlTypes'
 import { ApiClient } from '../../../../../src/private/data/common/apiClient'
@@ -128,6 +131,14 @@ describe('ApiClient Test Suite', () => {
         variables: { input: { conversationId: 'c' } },
         field: 'listPhoneMessagesForConversationId',
       },
+      {
+        name: 'listBlockedPhoneNumbers',
+        call: (c: ApiClient) =>
+          c.listBlockedPhoneNumbers({ phoneNumberId: 'pn' }),
+        document: ListBlockedPhoneNumbersDocument,
+        variables: { input: { phoneNumberId: 'pn' } },
+        field: 'listBlockedPhoneNumbers',
+      },
     ])(
       '$name sends its document and returns the result',
       async ({ call, document, variables, field }) => {
@@ -206,6 +217,49 @@ describe('ApiClient Test Suite', () => {
         document: UpdatePhoneMessagesDocument,
         variables: { input: { ids: ['a'], seen: true } },
         field: 'updatePhoneMessages',
+      },
+      {
+        name: 'blockPhoneNumbers',
+        call: (c: ApiClient) =>
+          c.blockPhoneNumbers({
+            phoneNumbers: [
+              {
+                phoneNumber: '+14155550199',
+                sealedValue: {
+                  algorithm: 'AES/GCM/NoPadding',
+                  keyId: 'k',
+                  plainTextType: 'string',
+                  base64EncodedSealedData: 'sealed',
+                },
+              },
+            ],
+            phoneNumberId: 'pn',
+          }),
+        document: BlockPhoneNumbersDocument,
+        variables: {
+          input: {
+            phoneNumbers: [
+              {
+                phoneNumber: '+14155550199',
+                sealedValue: {
+                  algorithm: 'AES/GCM/NoPadding',
+                  keyId: 'k',
+                  plainTextType: 'string',
+                  base64EncodedSealedData: 'sealed',
+                },
+              },
+            ],
+            phoneNumberId: 'pn',
+          },
+        },
+        field: 'blockPhoneNumbers',
+      },
+      {
+        name: 'unblockPhoneNumbers',
+        call: (c: ApiClient) => c.unblockPhoneNumbers({ ids: ['a'] }),
+        document: UnblockPhoneNumbersDocument,
+        variables: { input: { ids: ['a'] } },
+        field: 'unblockPhoneNumbers',
       },
     ])(
       '$name sends its document and returns the result',

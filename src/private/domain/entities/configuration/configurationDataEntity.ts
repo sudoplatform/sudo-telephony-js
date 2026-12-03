@@ -18,6 +18,8 @@
  * @property {number} listMaxLimit The largest page the list queries return.
  * @property {number} deletePhoneMessagesLimit The most messages one delete may name.
  * @property {number} updatePhoneMessagesLimit The most messages one update may name.
+ * @property {number} blockPhoneNumbersLimit The most numbers one block request may name.
+ * @property {number} unblockPhoneNumbersLimit The most IDs one unblock request may name.
  */
 export interface ConfigurationDataEntity {
   sudoOwnershipProofRequired: boolean
@@ -28,4 +30,6 @@ export interface ConfigurationDataEntity {
   listMaxLimit: number
   deletePhoneMessagesLimit: number
   updatePhoneMessagesLimit: number
+  blockPhoneNumbersLimit: number
+  unblockPhoneNumbersLimit: number
 }

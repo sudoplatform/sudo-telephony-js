@@ -5,7 +5,9 @@
  */
 
 import {
+  BlockedPhoneNumber,
   ConfigurationData,
+  PartialBlockedPhoneNumber,
   PartialPhoneMessage,
   PhoneMessage,
   PhoneMessageChangeType,
@@ -35,6 +37,8 @@ export class APIDataFactory {
     listMaxLimit: 100,
     deletePhoneMessagesLimit: 100,
     updatePhoneMessagesLimit: 100,
+    blockPhoneNumbersLimit: 100,
+    unblockPhoneNumbersLimit: 100,
   }
 
   static readonly phoneNumberSearch: PhoneNumberSearch = {
@@ -107,5 +111,32 @@ export class APIDataFactory {
     sudoId: 'testSudoId',
     version: 1,
     updatedAt: new Date(2.0),
+  }
+
+  static readonly partialBlockedPhoneNumber: PartialBlockedPhoneNumber = {
+    ...APIDataFactory.commonProps,
+    id: 'testBlockedPhoneNumberId',
+    owners: [],
+    sudoId: undefined,
+    phoneNumberId: undefined,
+  }
+
+  static readonly blockedPhoneNumber: BlockedPhoneNumber = {
+    ...APIDataFactory.partialBlockedPhoneNumber,
+    phoneNumber: '+14155550199',
+  }
+
+  static readonly partialBlockedPhoneNumberForPhoneNumber: PartialBlockedPhoneNumber =
+    {
+      ...APIDataFactory.commonProps,
+      id: 'testBlockedPhoneNumberForPhoneNumberId',
+      owners: [{ id: 'testSudoId', issuer: 'sudoplatform.sudoservice' }],
+      sudoId: 'testSudoId',
+      phoneNumberId: 'testPhoneNumberId',
+    }
+
+  static readonly blockedPhoneNumberForPhoneNumber: BlockedPhoneNumber = {
+    ...APIDataFactory.partialBlockedPhoneNumberForPhoneNumber,
+    phoneNumber: '+14155550199',
   }
 }

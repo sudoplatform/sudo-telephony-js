@@ -40,6 +40,48 @@ export const SEALING_ALGORITHM = 'RSAEncryptionOAEPAESGCM'
  */
 export const SINGLETON_PUBLIC_KEY_ID = 'singleton-key-id'
 
+/**
+ * Name of the password entry holding the ID of the user's current symmetric key. It is
+ * stored as a password so that key export and import carry it with the key.
+ */
+export const SYMMETRIC_KEY_ID = 'telephony-symmetric-key-id'
+
+/**
+ * The algorithm the SDK seals values with the user's symmetric key when none is configured.
+ */
+export const DEFAULT_SYMMETRIC_SEALING_ALGORITHM =
+  EncryptionAlgorithm.AesGcmNoPadding
+
+/**
+ * Size of the random IV at the start of a value sealed with the user's symmetric key, for
+ * each symmetric algorithm the key manager supports. A sealed value is the IV followed by
+ * the ciphertext, Base64 encoded. For AES-GCM the ciphertext ends with its 16-byte tag.
+ */
+const SYMMETRIC_IV_SIZES: Partial<Record<string, number>> = {
+  [EncryptionAlgorithm.AesGcmNoPadding]: 12,
+  [EncryptionAlgorithm.AesCbcPkcs7Padding]: 16,
+}
+
+/**
+ * Smallest ciphertext, after the IV, each symmetric algorithm can produce: the AES-GCM tag,
+ * or one padded AES-CBC block.
+ */
+const SYMMETRIC_MINIMUM_CIPHERTEXT_SIZES: Partial<Record<string, number>> = {
+  [EncryptionAlgorithm.AesGcmNoPadding]: 16,
+  [EncryptionAlgorithm.AesCbcPkcs7Padding]: 16,
+}
+
+/**
+ * Whether `algorithm` is one the SDK can seal values with using the user's symmetric key.
+ *
+ * @param {string} algorithm The algorithm name.
+ * @returns {boolean} True if the algorithm is a supported symmetric algorithm.
+ */
+export const isSymmetricSealingAlgorithm = (
+  algorithm: string,
+): algorithm is EncryptionAlgorithm =>
+  SYMMETRIC_IV_SIZES[algorithm] !== undefined
+
 /** Size of the RSA-OAEP encrypted AES key at the start of a sealed value. */
 const RSA_BLOCK_SIZE = 256
 /** Size of the AES-GCM nonce that follows the encrypted key. */
@@ -141,6 +183,18 @@ export interface SingletonKeyPairResult {
   keyId: string
 }
 
+/**
+ * The outcome of `getOrCreateSymmetricKey`.
+ *
+ * @interface SymmetricKeyResult
+ * @property {boolean} created Whether the symmetric key had to be created.
+ * @property {string} keyId Unique identifier of the user's current symmetric key.
+ */
+export interface SymmetricKeyResult {
+  created: boolean
+  keyId: string
+}
+
 export interface DeviceKeyWorker {
   /**
    * Generate a new key pair and keep it on the device.
@@ -199,21 +253,83 @@ export interface DeviceKeyWorker {
   unsealString(keyId: string, sealed: string): Promise<string>
 
   /**
-   * Export the private keys held on this device as an archive.
+   * Get the ID of the user's current symmetric key. Never creates it; see
+   * `getOrCreateSymmetricKey`.
+   *
+   * @returns {string | undefined} The key's ID, or `undefined` if none is recorded or the
+   *  recorded key isn't on this device.
+   */
+  getCurrentSymmetricKeyId(): Promise<string | undefined>
+
+  /**
+   * Get the user's symmetric key, creating it first if this device doesn't have it.
+   *
+   * The key's ID is recorded in the key store, so `exportKeys` and `importKeys` carry it
+   * and `removeAllKeys` clears it. If the recorded key is missing, a new key replaces it,
+   * and the replacement is logged as an error.
+   *
+   * @returns {SymmetricKeyResult} The key's ID, and whether it had to be created.
+   */
+  getOrCreateSymmetricKey(): Promise<SymmetricKeyResult>
+
+  /**
+   * Whether this device holds a symmetric key.
+   *
+   * @param {string} keyId The unique identifier of the symmetric key.
+   * @returns {boolean} True if the symmetric key is held on this device.
+   */
+  symmetricKeyExists(keyId: string): Promise<boolean>
+
+  /**
+   * Seal a string with a symmetric key, using a new random IV.
+   *
+   * @param {string} keyId The unique identifier of the symmetric key.
+   * @param {string} plainText The string to seal.
+   * @param {EncryptionAlgorithm} algorithm The symmetric algorithm to seal with.
+   * @returns {string} The Base64 encoded sealed value: the IV followed by the ciphertext.
+   * @throws {InvalidArgumentError} If `algorithm` is not a supported symmetric algorithm.
+   */
+  sealStringWithSymmetricKeyId(
+    keyId: string,
+    plainText: string,
+    algorithm: EncryptionAlgorithm,
+  ): Promise<string>
+
+  /**
+   * Unseal a value sealed by `sealStringWithSymmetricKeyId`.
+   *
+   * @param {string} keyId The unique identifier of the symmetric key that sealed the value.
+   * @param {string} sealed The Base64 encoded sealed value.
+   * @param {EncryptionAlgorithm} algorithm The symmetric algorithm the value was sealed with.
+   * @returns {string} The unsealed UTF-8 string.
+   * @throws {InvalidArgumentError} If `algorithm` is not a supported symmetric algorithm.
+   * @throws {DecodeError} If the value is too short to hold an IV and a ciphertext.
+   */
+  unsealStringWithSymmetricKeyId(
+    keyId: string,
+    sealed: string,
+    algorithm: EncryptionAlgorithm,
+  ): Promise<string>
+
+  /**
+   * Export the private keys held on this device as an archive, including the user's
+   * symmetric key and the record of its ID.
    *
    * @returns {ArrayBuffer} The key archive.
    */
   exportKeys(): Promise<ArrayBuffer>
 
   /**
-   * Replace the keys held on this device with those in an archive.
+   * Replace the keys held on this device with those in an archive, including the user's
+   * symmetric key and the record of its ID.
    *
    * @param {ArrayBuffer} archiveData The key archive, as returned by `exportKeys`.
    */
   importKeys(archiveData: ArrayBuffer): Promise<void>
 
   /**
-   * Remove every key held on this device.
+   * Remove every key held on this device, including the user's symmetric key and the
+   * record of its ID.
    */
   removeAllKeys(): Promise<void>
 }
@@ -225,6 +341,11 @@ export class DefaultDeviceKeyWorker implements DeviceKeyWorker {
    * can't each create a singleton or remove one another is recording.
    */
   private readonly singletonLock = new Mutex()
+  /**
+   * Guards every read-modify-write of the symmetric key's record, so concurrent calls
+   * can't each create a symmetric key.
+   */
+  private readonly symmetricKeyLock = new Mutex()
 
   constructor(private readonly keyManager: SudoKeyManager) {
     this.log = new DefaultLogger(this.constructor.name)
@@ -329,6 +450,97 @@ export class DefaultDeviceKeyWorker implements DeviceKeyWorker {
     return new TextDecoder('utf-8', { fatal: true }).decode(unsealed)
   }
 
+  async getCurrentSymmetricKeyId(): Promise<string | undefined> {
+    const keyId = await this.getSymmetricKeyIdRecord()
+    if (!keyId || !(await this.keyManager.doesSymmetricKeyExist(keyId))) {
+      return undefined
+    }
+    return keyId
+  }
+
+  async getOrCreateSymmetricKey(): Promise<SymmetricKeyResult> {
+    return await this.symmetricKeyLock.runExclusive(async () => {
+      const existingKeyId = await this.getCurrentSymmetricKeyId()
+      if (existingKeyId) {
+        return { created: false, keyId: existingKeyId }
+      }
+      // No symmetric key yet, or the recorded key is missing: start a new one. Generate
+      // before recording the ID, so a failed generation never leaves the record naming a
+      // key that doesn't exist.
+      const missingKeyId = await this.getSymmetricKeyIdRecord()
+      const keyId = v4()
+      await this.keyManager.generateSymmetricKey(keyId)
+      try {
+        await this.keyManager.deletePassword(SYMMETRIC_KEY_ID)
+        await this.keyManager.addPassword(
+          BufferUtil.fromString(keyId),
+          SYMMETRIC_KEY_ID,
+        )
+      } catch (err) {
+        await this.keyManager.deleteSymmetricKey(keyId).catch(() => undefined)
+        throw err
+      }
+      if (missingKeyId) {
+        // Values sealed with the missing key can't be read here until a key archive
+        // containing it is imported.
+        this.log.error('symmetric key has no key on this device, replaced it', {
+          missingKeyId,
+          replacementKeyId: keyId,
+        })
+      } else {
+        this.log.info('created the symmetric key', { keyId })
+      }
+      return { created: true, keyId }
+    })
+  }
+
+  async symmetricKeyExists(keyId: string): Promise<boolean> {
+    return await this.keyManager.doesSymmetricKeyExist(keyId)
+  }
+
+  async sealStringWithSymmetricKeyId(
+    keyId: string,
+    plainText: string,
+    algorithm: EncryptionAlgorithm,
+  ): Promise<string> {
+    // Always pass the algorithm and a random IV. WebSudoCryptoProvider otherwise defaults to
+    // AES-CBC with a 16-byte zero IV, which seals equal values to equal output, and a
+    // caller-supplied crypto provider may default to something else.
+    const iv = await this.keyManager.generateRandomData(
+      this.symmetricIvSize(algorithm),
+    )
+    const ciphertext = await this.keyManager.encryptWithSymmetricKeyName(
+      keyId,
+      BufferUtil.fromString(plainText),
+      { algorithm, iv },
+    )
+    return Base64.encode(BufferUtil.concat(iv, ciphertext))
+  }
+
+  async unsealStringWithSymmetricKeyId(
+    keyId: string,
+    sealed: string,
+    algorithm: EncryptionAlgorithm,
+  ): Promise<string> {
+    const ivSize = this.symmetricIvSize(algorithm)
+    const minimumSize =
+      ivSize + (SYMMETRIC_MINIMUM_CIPHERTEXT_SIZES[algorithm] ?? 0)
+    const sealedBytes = new Uint8Array(Base64.decode(sealed))
+    if (sealedBytes.byteLength < minimumSize) {
+      throw new DecodeError(
+        `Sealed value is ${sealedBytes.byteLength} bytes, which cannot hold an IV and a ciphertext`,
+      )
+    }
+    const iv = sealedBytes.slice(0, ivSize)
+    const encryptedData = sealedBytes.slice(ivSize)
+    const unsealed = await this.keyManager.decryptWithSymmetricKeyName(
+      keyId,
+      encryptedData.buffer,
+      { algorithm, iv: iv.buffer },
+    )
+    return new TextDecoder('utf-8', { fatal: true }).decode(unsealed)
+  }
+
   async exportKeys(): Promise<ArrayBuffer> {
     // Only private keys are needed to unseal, so public keys are left out.
     const keyArchive = new DefaultSudoKeyArchive(this.keyManager, {
@@ -349,39 +561,53 @@ export class DefaultDeviceKeyWorker implements DeviceKeyWorker {
     // existing keys in place.
     await unarchiver.unarchive(undefined)
 
-    // Import replaces the singleton key pair's record along with every key.
-    await this.singletonLock.runExclusive(async () => {
-      // Snapshot every existing key, so that a failure while saving the imported keys
-      // can be rolled back rather than leaving the device without its keys.
-      const snapshot = await this.snapshotKeys()
+    // Import replaces the singleton key pair's and the symmetric key's records along with
+    // every key. The singleton lock is taken first; nothing takes them in the other order.
+    await this.singletonLock.runExclusive(
+      async () =>
+        await this.symmetricKeyLock.runExclusive(async () => {
+          // Snapshot every existing key, so that a failure while saving the imported keys
+          // can be rolled back rather than leaving the device without its keys.
+          const snapshot = await this.snapshotKeys()
 
-      await this.keyManager.removeAllKeys()
-      try {
-        await unarchiver.saveKeys()
-        // The archive only saves keys whose namespace has a key manager, and skips the
-        // rest without an error, so check something was actually saved. Otherwise the
-        // device would be left with no keys and the import would appear to succeed.
-        if ((await this.keyManager.exportKeys()).length === 0) {
-          throw new KeyArchiveContainsNoKeysError(
-            'The key archive contains no keys that could be imported',
-          )
-        }
-        await this.restoreSingletonPublicKey()
-      } catch (err) {
-        this.log.error(
-          'failed to save imported keys, restoring previous keys',
-          {
-            err,
-          },
-        )
-        await this.restoreKeys(snapshot)
-        throw err
-      }
-    })
+          await this.keyManager.removeAllKeys()
+          try {
+            await unarchiver.saveKeys()
+            // The archive only saves keys whose namespace has a key manager, and skips the
+            // rest without an error, so check something was actually saved. Otherwise the
+            // device would be left with no keys and the import would appear to succeed.
+            if ((await this.keyManager.exportKeys()).length === 0) {
+              throw new KeyArchiveContainsNoKeysError(
+                'The key archive contains no keys that could be imported',
+              )
+            }
+            await this.restoreSingletonPublicKey()
+          } catch (err) {
+            this.log.error(
+              'failed to save imported keys, restoring previous keys',
+              {
+                err,
+              },
+            )
+            await this.restoreKeys(snapshot)
+            throw err
+          }
+        }),
+    )
   }
 
   async removeAllKeys(): Promise<void> {
     await this.keyManager.removeAllKeys()
+  }
+
+  private symmetricIvSize(algorithm: EncryptionAlgorithm): number {
+    const ivSize = SYMMETRIC_IV_SIZES[algorithm]
+    if (ivSize === undefined) {
+      throw new InvalidArgumentError(
+        `${algorithm} is not a supported symmetric sealing algorithm`,
+      )
+    }
+    return ivSize
   }
 
   private toDeviceKey(keyId: string, publicKey: PublicKey): DeviceKey {
@@ -395,6 +621,14 @@ export class DefaultDeviceKeyWorker implements DeviceKeyWorker {
 
   private async getSingletonKeyPairId(): Promise<string | undefined> {
     const stored = await this.keyManager.getPassword(SINGLETON_PUBLIC_KEY_ID)
+    if (!stored || stored.byteLength === 0) {
+      return undefined
+    }
+    return BufferUtil.toString(stored)
+  }
+
+  private async getSymmetricKeyIdRecord(): Promise<string | undefined> {
+    const stored = await this.keyManager.getPassword(SYMMETRIC_KEY_ID)
     if (!stored || stored.byteLength === 0) {
       return undefined
     }

@@ -10,6 +10,33 @@ export type Incremental<T> =
     }
 import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core'
 export * from './schema-types'
+/** A number to block. */
+export type BlockPhoneNumberInput = {
+  /**
+   * The number to block: E.164, for example +14155550123, or a short code.
+   * Spaces, dashes, dots and parentheses are ignored. The service does not keep
+   * it in a form it can read.
+   */
+  phoneNumber: string
+  /**
+   * The same number sealed with one of the client's keys, returned by
+   * listBlockedPhoneNumbers so that the client can show its blocklist.
+   */
+  sealedValue: SealedAttributeInput
+}
+
+/** Input for blockPhoneNumbers. */
+export type BlockPhoneNumbersInput = {
+  /**
+   * One of the caller's PROVISIONING, ACTIVE or SUSPENDED phone numbers, to block
+   * the numbers for it only. Omit to block them for every phone number of the
+   * caller, including numbers provisioned later.
+   */
+  phoneNumberId?: string | number | null | undefined
+  /** The numbers to block. */
+  phoneNumbers: Array<BlockPhoneNumberInput>
+}
+
 /** Input for deletePhoneMessages. */
 export type DeletePhoneMessagesInput = {
   /** IDs of the messages to delete. At most 100. */
@@ -23,6 +50,19 @@ export type KeyFormat =
   /** X.509 SubjectPublicKeyInfo. */
   | 'SPKI'
   | '%future added value'
+
+/** Input for listBlockedPhoneNumbers. */
+export type ListBlockedPhoneNumbersInput = {
+  /** Maximum number of items per page. */
+  limit?: number | null | undefined
+  /** The nextToken returned by the previous page. Omit for the first page. */
+  nextToken?: string | null | undefined
+  /**
+   * List only the blocks of this phone number. Omit to list every block of the
+   * caller, of every scope.
+   */
+  phoneNumberId?: string | number | null | undefined
+}
 
 /** Input for listPhoneMessagesForConversationId. */
 export type ListPhoneMessagesForConversationIdInput = {
@@ -177,6 +217,27 @@ export type ProvisionPhoneNumberPublicKeyInput = {
   publicKey: string
 }
 
+/** Sealed attribute input. */
+export type SealedAttributeInput = {
+  /**
+   * Algorithm specifier. Specifies the cryptographic algorithms and payload
+   * format used to create the sealed data.
+   */
+  algorithm: string
+  /**
+   * Base64 encoded sealed data. The algorithm specifier determines how the sealed
+   * data blob is constructed.
+   */
+  base64EncodedSealedData: string
+  /** Unique identifier for the cryptographic key used to create the sealed data. */
+  keyId: string
+  /**
+   * Data type of the plaintext sealed. Valid values are "string", "int64-string"
+   * and "json-string". Any "*string" type is UTF-8 encoded.
+   */
+  plainTextType: string
+}
+
 /** Input for searchAvailablePhoneNumbers. */
 export type SearchAvailablePhoneNumbersInput = {
   /**
@@ -202,12 +263,34 @@ export type SortOrder =
   | 'DESC'
   | '%future added value'
 
+/** Input for unblockPhoneNumbers. */
+export type UnblockPhoneNumbersInput = {
+  /** IDs of the blocks to remove, as listBlockedPhoneNumbers returns them. */
+  ids: Array<string | number>
+}
+
 /** Input for updatePhoneMessages. */
 export type UpdatePhoneMessagesInput = {
   /** IDs of the messages to update. At most 100. */
   ids: Array<string | number>
   /** The read state to set. */
   seen: boolean
+}
+
+export type BlockedPhoneNumberFragment = {
+  id: string
+  owner: string
+  phoneNumberId: string | null
+  version: number
+  createdAtEpochMs: number
+  updatedAtEpochMs: number
+  owners: Array<{ id: string; issuer: string }>
+  sealedValue: {
+    algorithm: string
+    keyId: string
+    plainTextType: string
+    base64EncodedSealedData: string
+  }
 }
 
 export type SealedPhoneMessageFragment = {
@@ -285,6 +368,8 @@ export type TelephonyConfigurationDataFragment = {
   listMaxLimit: number
   deletePhoneMessagesLimit: number
   updatePhoneMessagesLimit: number
+  blockPhoneNumbersLimit: number
+  unblockPhoneNumbersLimit: number
 }
 
 export type ProvisionPhoneNumberMutationVariables = Exact<{
@@ -355,6 +440,22 @@ export type UpdatePhoneMessagesMutation = {
   updatePhoneMessages: { succeededIds: Array<string>; failedIds: Array<string> }
 }
 
+export type BlockPhoneNumbersMutationVariables = Exact<{
+  input: BlockPhoneNumbersInput
+}>
+
+export type BlockPhoneNumbersMutation = {
+  blockPhoneNumbers: { succeededIds: Array<string>; failedIds: Array<string> }
+}
+
+export type UnblockPhoneNumbersMutationVariables = Exact<{
+  input: UnblockPhoneNumbersInput
+}>
+
+export type UnblockPhoneNumbersMutation = {
+  unblockPhoneNumbers: { succeededIds: Array<string>; failedIds: Array<string> }
+}
+
 export type GetSupportedCountriesForTelephonyQueryVariables = Exact<{
   [key: string]: never
 }>
@@ -375,6 +476,8 @@ export type GetTelephonyConfigQuery = {
     listMaxLimit: number
     deletePhoneMessagesLimit: number
     updatePhoneMessagesLimit: number
+    blockPhoneNumbersLimit: number
+    unblockPhoneNumbersLimit: number
   }
 }
 
@@ -570,6 +673,31 @@ export type ListPhoneMessagesForConversationIdQuery = {
   }
 }
 
+export type ListBlockedPhoneNumbersQueryVariables = Exact<{
+  input?: ListBlockedPhoneNumbersInput | null | undefined
+}>
+
+export type ListBlockedPhoneNumbersQuery = {
+  listBlockedPhoneNumbers: {
+    nextToken: string | null
+    items: Array<{
+      id: string
+      owner: string
+      phoneNumberId: string | null
+      version: number
+      createdAtEpochMs: number
+      updatedAtEpochMs: number
+      owners: Array<{ id: string; issuer: string }>
+      sealedValue: {
+        algorithm: string
+        keyId: string
+        plainTextType: string
+        base64EncodedSealedData: string
+      }
+    }>
+  }
+}
+
 export type OnPhoneNumberUpdateSubscriptionVariables = Exact<{
   owner: string | number
 }>
@@ -616,6 +744,60 @@ export type OnPhoneMessageEventSubscription = {
   } | null
 }
 
+export const BlockedPhoneNumberFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'BlockedPhoneNumber' },
+      typeCondition: {
+        kind: 'NamedType',
+        name: { kind: 'Name', value: 'BlockedPhoneNumber' },
+      },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'owner' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'owners' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'issuer' } },
+              ],
+            },
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'phoneNumberId' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'sealedValue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'algorithm' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'keyId' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'plainTextType' },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'base64EncodedSealedData' },
+                },
+              ],
+            },
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'version' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'createdAtEpochMs' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'updatedAtEpochMs' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<BlockedPhoneNumberFragment, unknown>
 export const SealedPhoneMessageFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -827,6 +1009,14 @@ export const TelephonyConfigurationDataFragmentDoc = {
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'updatePhoneMessagesLimit' },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'blockPhoneNumbersLimit' },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'unblockPhoneNumbersLimit' },
           },
         ],
       },
@@ -1143,6 +1333,122 @@ export const UpdatePhoneMessagesDocument = {
   UpdatePhoneMessagesMutation,
   UpdatePhoneMessagesMutationVariables
 >
+export const BlockPhoneNumbersDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'BlockPhoneNumbers' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'BlockPhoneNumbersInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'blockPhoneNumbers' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'succeededIds' },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'failedIds' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  BlockPhoneNumbersMutation,
+  BlockPhoneNumbersMutationVariables
+>
+export const UnblockPhoneNumbersDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'UnblockPhoneNumbers' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'UnblockPhoneNumbersInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'unblockPhoneNumbers' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'succeededIds' },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'failedIds' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UnblockPhoneNumbersMutation,
+  UnblockPhoneNumbersMutationVariables
+>
 export const GetSupportedCountriesForTelephonyDocument = {
   kind: 'Document',
   definitions: [
@@ -1226,6 +1532,14 @@ export const GetTelephonyConfigDocument = {
           {
             kind: 'Field',
             name: { kind: 'Name', value: 'updatePhoneMessagesLimit' },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'blockPhoneNumbersLimit' },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'unblockPhoneNumbersLimit' },
           },
         ],
       },
@@ -1962,6 +2276,119 @@ export const ListPhoneMessagesForConversationIdDocument = {
 } as unknown as DocumentNode<
   ListPhoneMessagesForConversationIdQuery,
   ListPhoneMessagesForConversationIdQueryVariables
+>
+export const ListBlockedPhoneNumbersDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'ListBlockedPhoneNumbers' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'input' },
+          },
+          type: {
+            kind: 'NamedType',
+            name: { kind: 'Name', value: 'ListBlockedPhoneNumbersInput' },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'listBlockedPhoneNumbers' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'input' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'BlockedPhoneNumber' },
+                      },
+                    ],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'nextToken' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'BlockedPhoneNumber' },
+      typeCondition: {
+        kind: 'NamedType',
+        name: { kind: 'Name', value: 'BlockedPhoneNumber' },
+      },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'owner' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'owners' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'issuer' } },
+              ],
+            },
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'phoneNumberId' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'sealedValue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'algorithm' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'keyId' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'plainTextType' },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'base64EncodedSealedData' },
+                },
+              ],
+            },
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'version' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'createdAtEpochMs' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'updatedAtEpochMs' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ListBlockedPhoneNumbersQuery,
+  ListBlockedPhoneNumbersQueryVariables
 >
 export const OnPhoneNumberUpdateDocument = {
   kind: 'Document',

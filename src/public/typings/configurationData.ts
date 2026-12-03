@@ -22,6 +22,10 @@
  * @property {number} listMaxLimit The largest page the list methods return.
  * @property {number} deletePhoneMessagesLimit The number of phone messages that can be deleted at a time.
  * @property {number} updatePhoneMessagesLimit The number of phone messages that can be updated at a time.
+ * @property {number} blockPhoneNumbersLimit The most numbers one block request carries. `blockPhoneNumbers`
+ *  splits a larger list into several requests.
+ * @property {number} unblockPhoneNumbersLimit The most IDs one unblock request carries. `unblockPhoneNumbers`
+ *  splits a larger list into several requests.
  */
 export interface ConfigurationData {
   sudoOwnershipProofRequired: boolean
@@ -32,4 +36,6 @@ export interface ConfigurationData {
   listMaxLimit: number
   deletePhoneMessagesLimit: number
   updatePhoneMessagesLimit: number
+  blockPhoneNumbersLimit: number
+  unblockPhoneNumbersLimit: number
 }
