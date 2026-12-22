@@ -9,6 +9,7 @@ import { SortOrderEntity } from '../../entities/phone-message/phoneMessageEntity
 import { PhoneMessageService } from '../../entities/phone-message/phoneMessageService'
 import { PhoneMessageUnsealer } from '../../entities/phone-message/phoneMessageUnsealer'
 import { ListPhoneMessagesUseCaseOutput } from './listPhoneMessagesOutput'
+import { paginationLogFields } from '../../../util/logUtil'
 
 /**
  * Input for `ListPhoneMessagesForConversationIdUseCase`.
@@ -46,7 +47,11 @@ export class ListPhoneMessagesForConversationIdUseCase {
   async execute(
     input: ListPhoneMessagesForConversationIdUseCaseInput,
   ): Promise<ListPhoneMessagesUseCaseOutput> {
-    this.log.debug(this.constructor.name, { input })
+    this.log.debug(this.constructor.name, {
+      conversationId: input.conversationId,
+      sortOrder: input.sortOrder,
+      ...paginationLogFields(input),
+    })
     const page = await this.phoneMessageService.listForConversationId({
       conversationId: input.conversationId,
       sortOrder: input.sortOrder,

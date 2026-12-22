@@ -23,6 +23,7 @@ import {
   SupportedCountriesUnavailableError,
   UnsupportedCountryError,
 } from '../../../../public/errors'
+import { graphQLErrorLogFields } from '../../../util/logUtil'
 
 export class ErrorTransformer {
   private readonly log: Logger
@@ -35,7 +36,7 @@ export class ErrorTransformer {
     error:
       { errorType: string; errorInfo?: string; message: string } | GraphQLError,
   ): Error {
-    this.log.debug('GraphQL call failed', { error })
+    this.log.debug('GraphQL call failed', graphQLErrorLogFields(error))
     const errorType = 'errorType' in error ? error.errorType : error.message
     switch (errorType) {
       case 'sudoplatform.telephony.IdentityContextMissing':

@@ -97,6 +97,7 @@ import {
   PhoneNumberSearch,
   PhoneNumberSubscriber,
 } from './typings'
+import { paginationLogFields } from '../private/util/logUtil'
 
 export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
   private readonly apiClient: ApiClient
@@ -279,7 +280,7 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
   public async listPhoneNumbers(
     input?: ListPhoneNumbersInput,
   ): Promise<ListOutput<PhoneNumber>> {
-    this.log.debug(this.listPhoneNumbers.name, { input })
+    this.log.debug(this.listPhoneNumbers.name, paginationLogFields(input))
     const useCase = new ListPhoneNumbersUseCase(this.phoneNumberService)
     const result = await useCase.execute({
       limit: input?.limit,
@@ -291,7 +292,10 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
   public async listPhoneNumbersForSudoId(
     input: ListPhoneNumbersForSudoIdInput,
   ): Promise<ListOutput<PhoneNumber>> {
-    this.log.debug(this.listPhoneNumbersForSudoId.name, { input })
+    this.log.debug(this.listPhoneNumbersForSudoId.name, {
+      sudoId: input.sudoId,
+      ...paginationLogFields(input),
+    })
     const useCase = new ListPhoneNumbersForSudoIdUseCase(
       this.phoneNumberService,
     )
@@ -342,7 +346,11 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
   public async listPhoneMessagesForPhoneNumberId(
     input: ListPhoneMessagesForPhoneNumberIdInput,
   ): Promise<ListPhoneMessagesResult> {
-    this.log.debug(this.listPhoneMessagesForPhoneNumberId.name, { input })
+    this.log.debug(this.listPhoneMessagesForPhoneNumberId.name, {
+      phoneNumberId: input.phoneNumberId,
+      sortOrder: input.sortOrder,
+      ...paginationLogFields(input),
+    })
     const useCase = new ListPhoneMessagesForPhoneNumberIdUseCase(
       this.phoneMessageService,
       this.phoneMessageUnsealer,
@@ -361,7 +369,11 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
   public async listPhoneMessagesForConversationId(
     input: ListPhoneMessagesForConversationIdInput,
   ): Promise<ListPhoneMessagesResult> {
-    this.log.debug(this.listPhoneMessagesForConversationId.name, { input })
+    this.log.debug(this.listPhoneMessagesForConversationId.name, {
+      conversationId: input.conversationId,
+      sortOrder: input.sortOrder,
+      ...paginationLogFields(input),
+    })
     const useCase = new ListPhoneMessagesForConversationIdUseCase(
       this.phoneMessageService,
       this.phoneMessageUnsealer,
@@ -450,7 +462,10 @@ export class DefaultSudoTelephonyClient implements SudoTelephonyClient {
   public async listBlockedPhoneNumbers(
     input?: ListBlockedPhoneNumbersInput,
   ): Promise<ListBlockedPhoneNumbersResult> {
-    this.log.debug(this.listBlockedPhoneNumbers.name, { input })
+    this.log.debug(this.listBlockedPhoneNumbers.name, {
+      phoneNumberId: input?.phoneNumberId,
+      ...paginationLogFields(input),
+    })
     const useCase = new ListBlockedPhoneNumbersUseCase(
       this.blockedPhoneNumberService,
       this.blockedPhoneNumberSealer,

@@ -9,6 +9,7 @@ import {
   ListPhoneNumbersOutput,
   PhoneNumberService,
 } from '../../entities/phone-number/phoneNumberService'
+import { paginationLogFields } from '../../../util/logUtil'
 
 /**
  * Input for `ListPhoneNumbersForSudoIdUseCase`.
@@ -37,7 +38,10 @@ export class ListPhoneNumbersForSudoIdUseCase {
   async execute(
     input: ListPhoneNumbersForSudoIdUseCaseInput,
   ): Promise<ListPhoneNumbersOutput> {
-    this.log.debug(this.constructor.name, { input })
+    this.log.debug(this.constructor.name, {
+      sudoId: input.sudoId,
+      ...paginationLogFields(input),
+    })
     return await this.phoneNumberService.listForSudoId({
       sudoId: input.sudoId,
       limit: input.limit,

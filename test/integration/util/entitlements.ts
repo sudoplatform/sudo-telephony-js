@@ -18,6 +18,16 @@ export class EntitlementsBuilder {
     { name: 'sudoplatform.telephony.serviceUserEntitled', value: 1 },
     { name: 'sudoplatform.telephony.phoneNumberMaxPerUser', value: 2 },
     { name: 'sudoplatform.telephony.phoneNumberMaxPerSudo', value: 1 },
+    // Provisioning consumes one unit per number for the rate period (TEL-971).
+    {
+      name: 'sudoplatform.telephony.phoneNumberProvisionRatePerUser',
+      value: 20,
+    },
+    {
+      name: 'sudoplatform.telephony.phoneMessageReceiveUserEntitled',
+      value: 1,
+    },
+    { name: 'sudoplatform.telephony.phoneMessageRatePerUser', value: 100 },
     { name: 'sudoplatform.sudo.max', value: 10 },
   ]
   private log: Logger = new DefaultLogger(this.constructor.name)

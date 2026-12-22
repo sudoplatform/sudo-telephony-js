@@ -9,6 +9,7 @@ import {
   ListPhoneNumbersOutput,
   PhoneNumberService,
 } from '../../entities/phone-number/phoneNumberService'
+import { paginationLogFields } from '../../../util/logUtil'
 
 /**
  * Input for `ListPhoneNumbersUseCase`.
@@ -35,7 +36,7 @@ export class ListPhoneNumbersUseCase {
   async execute(
     input: ListPhoneNumbersUseCaseInput,
   ): Promise<ListPhoneNumbersOutput> {
-    this.log.debug(this.constructor.name, { input })
+    this.log.debug(this.constructor.name, paginationLogFields(input))
     return await this.phoneNumberService.list({
       limit: input.limit,
       nextToken: input.nextToken,

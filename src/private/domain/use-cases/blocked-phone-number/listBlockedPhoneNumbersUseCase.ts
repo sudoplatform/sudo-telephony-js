@@ -10,6 +10,7 @@ import {
   FailedBlockedPhoneNumber,
 } from '../../entities/blocked-phone-number/blockedPhoneNumberSealer'
 import { BlockedPhoneNumberService } from '../../entities/blocked-phone-number/blockedPhoneNumberService'
+import { paginationLogFields } from '../../../util/logUtil'
 
 /**
  * Input for `ListBlockedPhoneNumbersUseCase`.
@@ -59,7 +60,10 @@ export class ListBlockedPhoneNumbersUseCase {
   async execute(
     input: ListBlockedPhoneNumbersUseCaseInput,
   ): Promise<ListBlockedPhoneNumbersUseCaseOutput> {
-    this.log.debug(this.constructor.name, { input })
+    this.log.debug(this.constructor.name, {
+      phoneNumberId: input?.phoneNumberId,
+      ...paginationLogFields(input),
+    })
     const page = await this.blockedPhoneNumberService.list({
       phoneNumberId: input.phoneNumberId,
       limit: input.limit,

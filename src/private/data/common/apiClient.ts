@@ -99,6 +99,7 @@ import {
 import { SubscriptionResult } from './baseSubscriptionManager'
 import { TELEPHONY_SERVICE_CONFIG_NAMESPACE } from './config'
 import { ErrorTransformer } from './transformer/errorTransformer'
+import { graphQLErrorLogFields } from '../../util/logUtil'
 
 export class ApiClient {
   private readonly log: Logger
@@ -347,7 +348,10 @@ export class ApiClient {
 
     const error = result.errors?.[0]
     if (error) {
-      this.log.debug('appsync query failed with error', { error })
+      this.log.debug(
+        'appsync query failed with error',
+        graphQLErrorLogFields(error),
+      )
       throw this.graphqlErrorTransformer.toClientError(error)
     }
     if (result.data) {
@@ -381,7 +385,10 @@ export class ApiClient {
     }
     const error = result.errors?.[0]
     if (error) {
-      this.log.debug('appSync mutation failed with error', { error })
+      this.log.debug(
+        'appSync mutation failed with error',
+        graphQLErrorLogFields(error),
+      )
       throw this.graphqlErrorTransformer.toClientError(error)
     }
     if (result.data) {
@@ -411,7 +418,7 @@ export class ApiClient {
         throw mapNetworkErrorToClientError(err as GraphQLNetworkError)
       }
       this.log.debug('appSync subscription failed with error', {
-        error: err as Error,
+        ...graphQLErrorLogFields(err),
         calleeName,
       })
       throw this.mapGraphQLCallError(err as Error)
@@ -426,12 +433,18 @@ export class ApiClient {
         name: string
       }
       if (error) {
-        this.log.debug('appSync operation failed with error', { err })
+        this.log.debug(
+          'appSync operation failed with error',
+          graphQLErrorLogFields(err),
+        )
         return this.graphqlErrorTransformer.toClientError(error)
       }
     }
     if ('errorType' in err) {
-      this.log.debug('appSync operation failed with error', { err })
+      this.log.debug(
+        'appSync operation failed with error',
+        graphQLErrorLogFields(err),
+      )
       return this.graphqlErrorTransformer.toClientError(
         err as { errorType: string; message: string; errorInfo?: string },
       )
